@@ -13,7 +13,7 @@ function Badge({ className, variant = 'default', ...props }: BadgeProps) {
         {
           'border-transparent bg-slate-900 text-white': variant === 'default',
           'border-transparent bg-slate-100 text-slate-900': variant === 'secondary',
-          'text-slate-900': variant === 'outline',
+          'text-slate-900': variant === 'outline'
         },
         className
       )}
@@ -23,4 +23,3 @@ function Badge({ className, variant = 'default', ...props }: BadgeProps) {
 }
 
 export { Badge };
-

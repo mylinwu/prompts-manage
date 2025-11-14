@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,7 +27,12 @@ interface CreatePromptDialogProps {
   availableGroups: string[];
 }
 
-export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGroups }: CreatePromptDialogProps) {
+export function CreatePromptDialog({
+  open,
+  onOpenChange,
+  onSuccess,
+  availableGroups
+}: CreatePromptDialogProps) {
   const { showAlert } = useAlert();
   const [name, setName] = useState('');
   const [prompt, setPrompt] = useState('');
@@ -31,7 +43,13 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
 
   const { loading, run: createPrompt } = useRequest(
     async () => {
-      return await api.post('/prompts', { name, prompt, emoji, description, groups: selectedGroups });
+      return await api.post('/prompts', {
+        name,
+        prompt,
+        emoji,
+        description,
+        groups: selectedGroups
+      });
     },
     {
       manual: true,
@@ -41,7 +59,7 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -62,7 +80,6 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
     createPrompt();
   };
 
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto w-[95vw] md:w-full">
@@ -77,7 +94,11 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">Emoji</label>
             <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
               <PopoverTrigger>
-                <Button type="button" variant="outline" className={cn("w-12 h-12", emoji ? "text-2xl" : "text-sm")}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn('w-12 h-12', emoji ? 'text-2xl' : 'text-sm')}
+                >
                   {emoji || '选择'}
                 </Button>
               </PopoverTrigger>
@@ -97,13 +118,23 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">
               名称 <span className="text-red-500">*</span>
             </label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="输入名称" className="text-sm md:text-base" />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="输入名称"
+              className="text-sm md:text-base"
+            />
           </div>
 
           {/* 描述 */}
           <div>
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">描述</label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="输入描述" className="text-sm md:text-base" />
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="输入描述"
+              className="text-sm md:text-base"
+            />
           </div>
 
           {/* 分组 */}
@@ -117,7 +148,7 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
               allowCustom={true}
             />
           </div>
-          
+
           {/* 提示词内容 */}
           <div>
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">
@@ -132,11 +163,15 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
             />
             <div className="text-xs text-slate-500 mt-1">字符数: {prompt.length}</div>
           </div>
-
         </div>
 
         <DialogFooter className="mt-4 md:mt-6 flex-col sm:flex-row gap-2">
-          <Button variant="outline" onClick={handleClose} disabled={loading} className="w-full sm:w-auto">
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            disabled={loading}
+            className="w-full sm:w-auto"
+          >
             取消
           </Button>
           <Button onClick={handleSubmit} disabled={loading} className="w-full sm:w-auto">
@@ -147,4 +182,3 @@ export function CreatePromptDialog({ open, onOpenChange, onSuccess, availableGro
     </Dialog>
   );
 }
-

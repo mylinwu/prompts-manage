@@ -14,7 +14,14 @@ interface MarketPromptCardProps {
   cloneLoading?: boolean;
 }
 
-export function MarketPromptCard({ prompt, onClick, onFavorite, onClone, favoriteLoading, cloneLoading }: MarketPromptCardProps) {
+export function MarketPromptCard({
+  prompt,
+  onClick,
+  onFavorite,
+  onClone,
+  favoriteLoading,
+  cloneLoading
+}: MarketPromptCardProps) {
   const [isVisible, setIsVisible] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -78,9 +85,7 @@ export function MarketPromptCard({ prompt, onClick, onFavorite, onClone, favorit
           {/* 内容 */}
           <div className="flex-1 mt-4 relative z-10">
             <div className="bg-slate-50 rounded-lg p-2 h-full">
-              <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                {displayText}
-              </p>
+              <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">{displayText}</p>
             </div>
           </div>
 
@@ -124,4 +129,3 @@ export function MarketPromptCard({ prompt, onClick, onFavorite, onClone, favorit
     </div>
   );
 }
-

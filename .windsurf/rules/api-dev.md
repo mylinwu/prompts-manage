@@ -9,17 +9,17 @@ description: 开发 API 时候要优先阅读该规范
 
 ```typescript
 import {
-  withAuth,           // 必须登录
-  withOptionalAuth,   // 可选登录
-  withRateLimit,      // 限流中间件
-  ApiError,           // 错误处理
-  validateBody,       // 请求体验证
-  validateObjectId,   // ObjectId验证
-  ensureOwnership,    // 所有权验证
-  getPaginationParams,// 分页参数
-  getRouteParams,     // 路由参数
-  serializeDocument,  // 单个文档序列化
-  serializeDocuments, // 多个文档序列化
+  withAuth, // 必须登录
+  withOptionalAuth, // 可选登录
+  withRateLimit, // 限流中间件
+  ApiError, // 错误处理
+  validateBody, // 请求体验证
+  validateObjectId, // ObjectId验证
+  ensureOwnership, // 所有权验证
+  getPaginationParams, // 分页参数
+  getRouteParams, // 路由参数
+  serializeDocument, // 单个文档序列化
+  serializeDocuments // 多个文档序列化
 } from '@/lib/api-utils';
 
 import { getCollection } from '@/lib/db';
@@ -47,7 +47,7 @@ export const GET = withOptionalAuth(async (request, { userId }) => {
 const createSchema = z.object({
   name: z.string().min(1, '名称不能为空'),
   email: z.string().email('邮箱格式错误'),
-  description: z.string().default(''),
+  description: z.string().default('')
 });
 
 export const POST = withAuth(async (request, { userId }) => {
@@ -60,17 +60,19 @@ export const POST = withAuth(async (request, { userId }) => {
 
 ```typescript
 // 按用户限流（需要配合 withAuth）
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    // 业务逻辑
-  },
-  {
-    windowMs: 60 * 60 * 1000, // 1小时
-    max: 10,                   // 最多10次
-    keyType: 'user',           // 按用户
-    identifier: 'api-name'     // API标识
-  }
-));
+export const POST = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      // 业务逻辑
+    },
+    {
+      windowMs: 60 * 60 * 1000, // 1小时
+      max: 10, // 最多10次
+      keyType: 'user', // 按用户
+      identifier: 'api-name' // API标识
+    }
+  )
+);
 
 // 按IP限流（公开接口）
 export const POST = withRateLimit(
@@ -79,20 +81,20 @@ export const POST = withRateLimit(
   },
   {
     windowMs: 10 * 60 * 1000, // 10分钟
-    max: 5,                    // 最多5次
-    keyType: 'ip'              // 按IP
+    max: 5, // 最多5次
+    keyType: 'ip' // 按IP
   }
 );
 ```
 
 ## 常用限流策略
 
-| 接口类型 | 时间窗口 | 最大次数 | 限流维度 |
-|---------|---------|---------|---------|
-| 注册 | 10分钟 | 5次 | IP |
-| 修改密码 | 1小时 | 10次 | 用户 |
-| 发布内容 | 24小时 | 30次 | 用户 |
-| 收藏/点赞 | 1小时 | 60次 | 用户 |
+| 接口类型  | 时间窗口 | 最大次数 | 限流维度 |
+| --------- | -------- | -------- | -------- |
+| 注册      | 10分钟   | 5次      | IP       |
+| 修改密码  | 1小时    | 10次     | 用户     |
+| 发布内容  | 24小时   | 30次     | 用户     |
+| 收藏/点赞 | 1小时    | 60次     | 用户     |
 
 ## 错误处理
 
@@ -121,10 +123,7 @@ const result = await collection.insertOne(data);
 return { id: result.insertedId.toString(), ...data };
 
 // 更新
-await collection.updateOne(
-  { _id: objectId },
-  { $set: { ...updateData, updatedAt: new Date() } }
-);
+await collection.updateOne({ _id: objectId }, { $set: { ...updateData, updatedAt: new Date() } });
 
 // 删除
 await collection.deleteOne({ _id: objectId });
@@ -135,18 +134,18 @@ await collection.deleteOne({ _id: objectId });
 ```typescript
 export const GET = withAuth(async (request, { userId }) => {
   const { page, pageSize, skip, limit } = getPaginationParams(request, 20, 100);
-  
+
   const [items, total] = await Promise.all([
     collection.find({ userId }).skip(skip).limit(limit).toArray(),
-    collection.countDocuments({ userId }),
+    collection.countDocuments({ userId })
   ]);
-  
+
   return {
     items: serializeDocuments(items),
     total,
     page,
     pageSize,
-    totalPages: Math.ceil(total / pageSize),
+    totalPages: Math.ceil(total / pageSize)
   };
 });
 ```
@@ -158,13 +157,13 @@ export const GET = withAuth(
   async (request, context: { userId: string; params: Promise<{ id: string }> }) => {
     const { id } = await getRouteParams(context);
     const objectId = validateObjectId(id);
-    
+
     const item = await collection.findOne({ _id: objectId });
     if (!item) throw new ApiError(404, '资源不存在');
-    
+
     // 验证所有权
     ensureOwnership(item.userId, context.userId);
-    
+
     return serializeDocument(item);
   }
 );
@@ -174,31 +173,35 @@ export const GET = withAuth(
 
 ```typescript
 // 列表 + 创建
-export const GET = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    const { page, pageSize, skip, limit } = getPaginationParams(request);
-    const [items, total] = await Promise.all([
-      collection.find({ userId }).skip(skip).limit(limit).toArray(),
-      collection.countDocuments({ userId }),
-    ]);
-    return { items: serializeDocuments(items), total, page, pageSize };
-  },
-  { windowMs: 60000, max: 100, keyType: 'user' }
-));
+export const GET = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      const { page, pageSize, skip, limit } = getPaginationParams(request);
+      const [items, total] = await Promise.all([
+        collection.find({ userId }).skip(skip).limit(limit).toArray(),
+        collection.countDocuments({ userId })
+      ]);
+      return { items: serializeDocuments(items), total, page, pageSize };
+    },
+    { windowMs: 60000, max: 100, keyType: 'user' }
+  )
+);
 
 const createSchema = z.object({
   name: z.string().min(1),
-  description: z.string().default(''),
+  description: z.string().default('')
 });
 
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    const data = await validateBody(request, createSchema);
-    const result = await collection.insertOne({ ...data, userId, createdAt: new Date() });
-    return { id: result.insertedId.toString(), ...data };
-  },
-  { windowMs: 60000, max: 20, keyType: 'user' }
-));
+export const POST = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      const data = await validateBody(request, createSchema);
+      const result = await collection.insertOne({ ...data, userId, createdAt: new Date() });
+      return { id: result.insertedId.toString(), ...data };
+    },
+    { windowMs: 60000, max: 20, keyType: 'user' }
+  )
+);
 
 // 单个资源操作 [id]/route.ts
 export const GET = withAuth(async (request, context) => {

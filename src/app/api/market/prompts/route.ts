@@ -1,7 +1,12 @@
 import { getCollection } from '@/lib/db';
 import { Favorite, MarketPrompt } from '@/types/prompt';
 import { NextRequest } from 'next/server';
-import { withOptionalAuth, getPaginationParams, serializeDocuments, AuthContext } from '@/lib/api-utils';
+import {
+  withOptionalAuth,
+  getPaginationParams,
+  serializeDocuments,
+  AuthContext
+} from '@/lib/api-utils';
 
 // 强制动态渲染，因为使用了认证相关的 headers
 export const dynamic = 'force-dynamic';
@@ -26,7 +31,7 @@ export const GET = withOptionalAuth(async (request: NextRequest, context: Partia
   if (search) {
     query.$or = [
       { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
+      { description: { $regex: search, $options: 'i' } }
     ];
   }
 
@@ -50,7 +55,7 @@ export const GET = withOptionalAuth(async (request: NextRequest, context: Partia
     ...serializeDocuments([p])[0],
     publishedAt: p.publishedAt.toISOString(),
     favoriteCount: p.favoriteCount,
-    isFavorited: userId ? favoriteIds.has(p._id.toString()) : false,
+    isFavorited: userId ? favoriteIds.has(p._id.toString()) : false
   }));
 
   return {
@@ -58,7 +63,6 @@ export const GET = withOptionalAuth(async (request: NextRequest, context: Partia
     total,
     page,
     limit,
-    totalPages: Math.ceil(total / limit),
+    totalPages: Math.ceil(total / limit)
   };
 });
-

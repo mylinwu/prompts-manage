@@ -26,4 +26,3 @@ export const GET = withAuth(async (request: NextRequest, context: AuthContext) =
 
   return { groups, groupCounts, total };
 });
-

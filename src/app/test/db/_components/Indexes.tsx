@@ -14,7 +14,11 @@ export function Indexes() {
 
   async function createIndex() {
     const body = { keys: JSON.parse(keys) };
-    await fetchJson('/api/test/db/indexes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    await fetchJson('/api/test/db/indexes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
     refresh();
   }
 
@@ -27,16 +31,23 @@ export function Indexes() {
       ) : (
         <div className="space-y-2">
           <div className="text-sm">当前索引：</div>
-          <pre className="bg-gray-50 p-3 rounded text-sm overflow-auto">{JSON.stringify(data, null, 2)}</pre>
+          <pre className="bg-gray-50 p-3 rounded text-sm overflow-auto">
+            {JSON.stringify(data, null, 2)}
+          </pre>
         </div>
       )}
 
       <div className="space-y-2">
         <div className="text-sm">创建索引 keys JSON：</div>
-        <input className="border px-3 py-2 rounded w-full" value={keys} onChange={(e) => setKeys(e.target.value)} />
-        <button className="px-3 py-2 rounded bg-black text-white" onClick={createIndex}>创建索引</button>
+        <input
+          className="border px-3 py-2 rounded w-full"
+          value={keys}
+          onChange={(e) => setKeys(e.target.value)}
+        />
+        <button className="px-3 py-2 rounded bg-black text-white" onClick={createIndex}>
+          创建索引
+        </button>
       </div>
     </div>
   );
 }
-

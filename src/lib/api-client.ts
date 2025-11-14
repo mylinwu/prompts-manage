@@ -13,8 +13,8 @@ const apiClient = axios.create({
   baseURL: '/api',
   timeout: 30000,
   headers: {
-    'Content-Type': 'application/json',
-  },
+    'Content-Type': 'application/json'
+  }
 });
 
 // 响应拦截器
@@ -111,7 +111,7 @@ export const api = {
    */
   delete: <T = any>(url: string, config?: AxiosRequestConfig): Promise<T> => {
     return apiClient.delete(url, config);
-  },
+  }
 };
 
 export default api;

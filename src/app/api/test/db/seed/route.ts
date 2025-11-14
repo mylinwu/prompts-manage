@@ -11,8 +11,20 @@ export async function POST(req: NextRequest) {
     const now = new Date();
     const docs = [
       { name: 'Hello', text: 'Hello, world', tags: ['demo'], createdAt: now, updatedAt: now },
-      { name: 'Prompt A', text: 'You are a helpful assistant', tags: ['llm','prompt'], createdAt: now, updatedAt: now },
-      { name: 'Prompt B', text: 'Summarize the following', tags: ['summary'], createdAt: now, updatedAt: now },
+      {
+        name: 'Prompt A',
+        text: 'You are a helpful assistant',
+        tags: ['llm', 'prompt'],
+        createdAt: now,
+        updatedAt: now
+      },
+      {
+        name: 'Prompt B',
+        text: 'Summarize the following',
+        tags: ['summary'],
+        createdAt: now,
+        updatedAt: now
+      }
     ];
     await col.insertMany(docs, { ordered: false });
     return Response.json({ inserted: docs.length, collection: collectionName });
@@ -20,4 +32,3 @@ export async function POST(req: NextRequest) {
     return new Response((err as Error).message, { status: 500 });
   }
 }
-

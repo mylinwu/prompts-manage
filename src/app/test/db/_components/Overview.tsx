@@ -22,8 +22,9 @@ export function Overview() {
           <div className="text-sm break-all">{JSON.stringify(data)}</div>
         </div>
       )}
-      <button className="px-3 py-2 rounded border" onClick={() => refresh()}>刷新</button>
+      <button className="px-3 py-2 rounded border" onClick={() => refresh()}>
+        刷新
+      </button>
     </div>
   );
 }
-

@@ -71,7 +71,7 @@ export function PromptsPageClient() {
       const data = await api.get(url);
       promptsCache[cacheKey] = {
         data,
-        expiry: now + 5 * 60 * 1000,
+        expiry: now + 5 * 60 * 1000
       };
 
       return { data, append };
@@ -90,7 +90,7 @@ export function PromptsPageClient() {
         }
         setTotal(data.total);
         setHasMore(data.page < data.totalPages);
-      },
+      }
     }
   );
 
@@ -103,9 +103,9 @@ export function PromptsPageClient() {
     {
       onSuccess: (data) => {
         setGroups(data.groups);
-        setGroupCounts({ '全部': data.total, ...data.groupCounts });
+        setGroupCounts({ 全部: data.total, ...data.groupCounts });
         setTotal(data.total);
-      },
+      }
     }
   );
 
@@ -173,7 +173,7 @@ export function PromptsPageClient() {
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -191,7 +191,7 @@ export function PromptsPageClient() {
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -222,9 +222,9 @@ export function PromptsPageClient() {
   };
 
   const handleDelete = async (prompt: PromptData) => {
-    const confirmed = await showConfirm({ 
+    const confirmed = await showConfirm({
       title: '确认删除',
-      description: `确定要删除「${prompt.name}」吗？` 
+      description: `确定要删除「${prompt.name}」吗？`
     });
     if (confirmed) {
       deletePrompt(prompt.id);
@@ -237,9 +237,9 @@ export function PromptsPageClient() {
   };
 
   const handlePublish = async (prompt: PromptData) => {
-    const confirmed = await showConfirm({ 
+    const confirmed = await showConfirm({
       title: '确认发布',
-      description: `确定要${prompt.isPublished ? '更新' : '发布'}「${prompt.name}」到市场吗？` 
+      description: `确定要${prompt.isPublished ? '更新' : '发布'}「${prompt.name}」到市场吗？`
     });
     if (confirmed) {
       publishToMarket(prompt.id);
@@ -261,8 +261,8 @@ export function PromptsPageClient() {
       const userId = session.user.id;
       window.open(`/api/prompts/rss?userId=${userId}`, '_blank');
     } catch (error) {
-      showAlert({ 
-        description: error instanceof Error ? error.message : '操作失败，请稍后重试' 
+      showAlert({
+        description: error instanceof Error ? error.message : '操作失败，请稍后重试'
       });
     } finally {
       setIsSharing(false);
@@ -289,9 +289,7 @@ export function PromptsPageClient() {
           <button
             onClick={() => setSelectedGroup('全部')}
             className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between ${
-              selectedGroup === '全部'
-                ? 'bg-slate-900 text-white'
-                : 'hover:bg-slate-100'
+              selectedGroup === '全部' ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'
             }`}
           >
             <span>全部</span>
@@ -304,13 +302,14 @@ export function PromptsPageClient() {
               key={group}
               onClick={() => setSelectedGroup(group)}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between ${
-                selectedGroup === group
-                  ? 'bg-slate-900 text-white'
-                  : 'hover:bg-slate-100'
+                selectedGroup === group ? 'bg-slate-900 text-white' : 'hover:bg-slate-100'
               }`}
             >
               <span>{group}</span>
-              <Badge variant={selectedGroup === group ? 'outline' : 'secondary'} className="text-xs">
+              <Badge
+                variant={selectedGroup === group ? 'outline' : 'secondary'}
+                className="text-xs"
+              >
                 {groupCounts[group] || 0}
               </Badge>
             </button>
@@ -327,27 +326,37 @@ export function PromptsPageClient() {
               <h1 className="text-lg md:text-xl font-semibold truncate">
                 {searchText ? '搜索结果' : selectedGroup}
               </h1>
-              <Badge variant="secondary" className="text-xs">{currentTotal}</Badge>
+              <Badge variant="secondary" className="text-xs">
+                {currentTotal}
+              </Badge>
             </div>
             <div className="flex items-center gap-1 md:gap-2">
-              <Button variant="outline" size="sm" onClick={() => setShowImportDialog(true)} className="hidden sm:flex">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowImportDialog(true)}
+                className="hidden sm:flex"
+              >
                 <Upload className="w-4 h-4 md:mr-1" />
                 <span className="hidden md:inline">导入</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setShowExportDialog(true)} className="hidden sm:flex">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowExportDialog(true)}
+                className="hidden sm:flex"
+              >
                 <Download className="w-4 h-4 md:mr-1" />
                 <span className="hidden md:inline">导出</span>
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={handleShare}
                 disabled={isSharing || !session?.user?.id}
               >
                 <Share2 className="w-4 h-4 md:mr-1" />
-                <span className="hidden md:inline">
-                  {isSharing ? '生成中...' : '分享'}
-                </span>
+                <span className="hidden md:inline">{isSharing ? '生成中...' : '分享'}</span>
               </Button>
               <Button size="sm" onClick={() => setShowCreateDialog(true)}>
                 <Plus className="w-4 h-4 md:mr-1" />
@@ -402,7 +411,9 @@ export function PromptsPageClient() {
               <div ref={observerTarget} className="h-10 flex items-center justify-center mt-4">
                 {loading && <div className="text-slate-500 text-sm">加载中...</div>}
                 {!hasMore && prompts.length > 0 && (
-                  <div className="text-slate-400 text-xs md:text-sm">已加载全部 {currentTotal} 条数据</div>
+                  <div className="text-slate-400 text-xs md:text-sm">
+                    已加载全部 {currentTotal} 条数据
+                  </div>
                 )}
               </div>
               {loading && (
@@ -470,4 +481,3 @@ export function PromptsPageClient() {
     </div>
   );
 }
-

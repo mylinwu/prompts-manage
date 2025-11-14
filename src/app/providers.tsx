@@ -1,14 +1,12 @@
-"use client";
+'use client';
 
 import { SessionProvider } from 'next-auth/react';
 import { AlertProvider } from '@/components/AlertProvider';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-	return (
-		<SessionProvider>
-			<AlertProvider>
-				{children}
-			</AlertProvider>
-		</SessionProvider>
-	);
+  return (
+    <SessionProvider>
+      <AlertProvider>{children}</AlertProvider>
+    </SessionProvider>
+  );
 }

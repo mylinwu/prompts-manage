@@ -1,0 +1,10 @@
+export default {
+  singleQuote: true,
+  semi: true,
+  trailingComma: 'none',
+  tabWidth: 2,
+  useTabs: false,
+  printWidth: 100,
+  endOfLine: 'lf',
+  arrowParens: 'always'
+};

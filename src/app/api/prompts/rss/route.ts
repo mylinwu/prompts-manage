@@ -1,7 +1,14 @@
 import { getCollection } from '@/lib/db';
 import { Prompt } from '@/types/prompt';
 import { NextRequest, NextResponse } from 'next/server';
-import { withAuth, createSuccessResponse, createErrorResponse, ApiError, AuthContext } from '@/lib/api-utils';
+import {
+  withAuth,
+  createSuccessResponse,
+  createErrorResponse,
+  ApiError,
+  AuthContext
+} from '@/lib/api-utils';
+import { logger } from '@/lib/logger';
 
 // 强制动态渲染，因为使用了认证相关的 headers
 export const dynamic = 'force-dynamic';
@@ -54,7 +61,7 @@ function setCache(userId: string, data: RSSFeed): void {
   rssCache.set(key, {
     data,
     timestamp: now,
-    expiresAt: now + CACHE_TTL,
+    expiresAt: now + CACHE_TTL
   });
 }
 
@@ -83,10 +90,7 @@ export async function GET(request: NextRequest) {
 
     // 从数据库查询用户的提示词
     const collection = await getCollection<Prompt>('prompts');
-    const prompts = await collection
-      .find({ userId })
-      .sort({ updatedAt: -1 })
-      .toArray();
+    const prompts = await collection.find({ userId }).sort({ updatedAt: -1 }).toArray();
 
     // 如果没有找到数据
     if (!prompts || prompts.length === 0) {
@@ -100,7 +104,7 @@ export async function GET(request: NextRequest) {
       prompt: p.prompt,
       emoji: p.emoji,
       description: p.description,
-      group: p.groups,
+      group: p.groups
     }));
 
     // 存储到缓存
@@ -111,7 +115,7 @@ export async function GET(request: NextRequest) {
     if (error instanceof ApiError) {
       return createErrorResponse(error);
     }
-    console.error('获取 RSS feed 失败:', error);
+    logger.error('获取 RSS feed 失败:', error);
     return createErrorResponse('服务器错误', 500);
   }
 }

@@ -29,9 +29,8 @@ export const GET = withAuth(async (request: NextRequest, context: AuthContext) =
     prompt: p.prompt,
     emoji: p.emoji,
     description: p.description,
-    group: p.groups,
+    group: p.groups
   }));
 
   return agents;
 });
-

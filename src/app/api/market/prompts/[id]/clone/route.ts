@@ -32,7 +32,7 @@ export const POST = withAuth(
       groups: marketPrompt.groups || [],
       isPublished: false,
       createdAt: now,
-      updatedAt: now,
+      updatedAt: now
     };
 
     const result = await promptsCollection.insertOne(newPrompt as Prompt);
@@ -42,8 +42,7 @@ export const POST = withAuth(
       ...newPrompt,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
-      message: '克隆成功',
+      message: '克隆成功'
     };
   }
 );
-

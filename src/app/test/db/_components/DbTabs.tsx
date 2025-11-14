@@ -3,11 +3,7 @@ import { useState } from 'react';
 
 type TabKey = 'overview' | 'browse' | 'insert' | 'aggregate' | 'indexes';
 
-export function DbTabs({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export function DbTabs({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState<TabKey>('overview');
   return (
     <div className="space-y-4">
@@ -17,7 +13,7 @@ export function DbTabs({
           ['browse', '浏览'],
           ['insert', '插入'],
           ['aggregate', '聚合'],
-          ['indexes', '索引'],
+          ['indexes', '索引']
         ].map(([k, label]) => (
           <button
             key={k}
@@ -40,4 +36,3 @@ export function DbTabs({
 export function TabPanel({ tab, children }: { tab: TabKey; children: React.ReactNode }) {
   return <div data-tab={tab}>{children}</div>;
 }
-

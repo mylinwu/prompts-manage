@@ -1,7 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PromptVersionData } from '@/types/prompt';
@@ -17,7 +23,12 @@ interface VersionHistoryDialogProps {
   onRestore?: () => void;
 }
 
-export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }: VersionHistoryDialogProps) {
+export function VersionHistoryDialog({
+  open,
+  onOpenChange,
+  promptId,
+  onRestore
+}: VersionHistoryDialogProps) {
   const { showAlert, showConfirm } = useAlert();
   const [versions, setVersions] = useState<PromptVersionData[]>([]);
   const [showCreateVersion, setShowCreateVersion] = useState(false);
@@ -34,7 +45,7 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
       manual: true,
       onSuccess: (data) => {
         setVersions(data);
-      },
+      }
     }
   );
 
@@ -52,7 +63,7 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -70,7 +81,7 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -82,9 +93,9 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
   }, [open, promptId]);
 
   const handleRestore = async (versionId: string, versionNumber: number) => {
-    const confirmed = await showConfirm({ 
+    const confirmed = await showConfirm({
       title: '确认恢复',
-      description: `确定要恢复到版本 ${versionNumber} 吗？` 
+      description: `确定要恢复到版本 ${versionNumber} 吗？`
     });
     if (confirmed) {
       restoreVersion(versionId);
@@ -101,7 +112,7 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
   };
 
   const toggleExpand = (versionId: string) => {
-    setExpandedVersions(prev => {
+    setExpandedVersions((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(versionId)) {
         newSet.delete(versionId);
@@ -161,7 +172,10 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
               {versions.map((version) => {
                 const isExpanded = expandedVersions.has(version.id);
                 return (
-                  <div key={version.id} className="p-4 border border-slate-200 rounded-lg hover:border-slate-300 transition-colors">
+                  <div
+                    key={version.id}
+                    className="p-4 border border-slate-200 rounded-lg hover:border-slate-300 transition-colors"
+                  >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
@@ -196,13 +210,13 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs text-slate-500 mb-1">
-                        内容: 
-                      </div>
+                      <div className="text-xs text-slate-500 mb-1">内容:</div>
                       <div className="relative">
-                        <pre className={`text-xs bg-slate-50 p-2 rounded border border-slate-200 whitespace-pre-wrap break-words font-mono ${
-                          isExpanded ? '' : 'line-clamp-3'
-                        }`}>
+                        <pre
+                          className={`text-xs bg-slate-50 p-2 rounded border border-slate-200 whitespace-pre-wrap break-words font-mono ${
+                            isExpanded ? '' : 'line-clamp-3'
+                          }`}
+                        >
                           {version.prompt}
                         </pre>
                         {version.prompt.length > 100 && (
@@ -237,4 +251,3 @@ export function VersionHistoryDialog({ open, onOpenChange, promptId, onRestore }
     </Dialog>
   );
 }
-

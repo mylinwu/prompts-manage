@@ -19,10 +19,12 @@ export async function GET(req: NextRequest) {
     const { collection, page, pageSize, search } = parseQuery(req);
     const col = await getCollection(collection);
     const query: any = search
-      ? { $or: [
-          { name: { $regex: search, $options: 'i' } },
-          { text: { $regex: search, $options: 'i' } },
-        ] }
+      ? {
+          $or: [
+            { name: { $regex: search, $options: 'i' } },
+            { text: { $regex: search, $options: 'i' } }
+          ]
+        }
       : {};
 
     const total = await col.countDocuments(query);
@@ -47,7 +49,13 @@ export async function POST(req: NextRequest) {
     const collection = (body?.collection as string) || getDefaultCollectionName();
     const col = await getCollection(collection);
     const now = new Date();
-    const doc = { name: body.name, text: body.text, tags: body.tags ?? [], createdAt: now, updatedAt: now };
+    const doc = {
+      name: body.name,
+      text: body.text,
+      tags: body.tags ?? [],
+      createdAt: now,
+      updatedAt: now
+    };
     const result = await col.insertOne(doc);
     return Response.json({ insertedId: result.insertedId, collection });
   } catch (err) {
@@ -66,7 +74,10 @@ export async function DELETE(req: NextRequest) {
     const col = await getCollection(collection);
 
     if (idsParam) {
-      const ids = idsParam.split(',').map((s) => s.trim()).filter(Boolean);
+      const ids = idsParam
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       const objectIds = ids.map((id) => new ObjectId(id));
       const result = await col.deleteMany({ _id: { $in: objectIds } });
       return Response.json({ deletedCount: result.deletedCount, collection });
@@ -78,4 +89,3 @@ export async function DELETE(req: NextRequest) {
     return new Response((err as Error).message, { status: 500 });
   }
 }
-

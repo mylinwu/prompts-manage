@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 const updateProfileSchema = z.object({
   name: z.string().optional(),
-  image: z.string().url().optional(),
+  image: z.string().url().optional()
 });
 
 export const POST = withAuth(async (request: NextRequest, context: AuthContext) => {

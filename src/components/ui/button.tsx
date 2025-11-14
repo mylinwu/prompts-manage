@@ -18,13 +18,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             'bg-slate-900 text-white hover:bg-slate-800': variant === 'default',
             'border border-slate-300 bg-white hover:bg-slate-100': variant === 'outline',
             'hover:bg-slate-100': variant === 'ghost',
-            'bg-red-600 text-white hover:bg-red-700': variant === 'destructive',
+            'bg-red-600 text-white hover:bg-red-700': variant === 'destructive'
           },
           {
             'h-10 px-4 py-2': size === 'default',
             'h-9 px-3 text-xs': size === 'sm',
             'h-11 px-8': size === 'lg',
-            'h-10 w-10': size === 'icon',
+            'h-10 w-10': size === 'icon'
           },
           className
         )}
@@ -37,4 +37,3 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 Button.displayName = 'Button';
 
 export { Button };
-

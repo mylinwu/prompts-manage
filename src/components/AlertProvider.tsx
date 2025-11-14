@@ -9,7 +9,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle,
+  AlertDialogTitle
 } from '@/components/ui/alert-dialog';
 
 interface AlertOptions {
@@ -36,7 +36,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
     description: '',
     confirmText: '确定',
     cancelText: '取消',
-    showCancel: false,
+    showCancel: false
   });
   const [resolvePromise, setResolvePromise] = useState<((value: boolean) => void) | null>(null);
 
@@ -48,7 +48,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
       cancelText: opts.cancelText || '取消',
       onConfirm: opts.onConfirm,
       onCancel: opts.onCancel,
-      showCancel: opts.showCancel || false,
+      showCancel: opts.showCancel || false
     });
     setOpen(true);
   }, []);
@@ -60,7 +60,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
         description: opts.description,
         confirmText: opts.confirmText || '确定',
         cancelText: opts.cancelText || '取消',
-        showCancel: true,
+        showCancel: true
       });
       setResolvePromise(() => resolve);
       setOpen(true);

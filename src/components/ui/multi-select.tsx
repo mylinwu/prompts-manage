@@ -5,11 +5,7 @@ import { Check, ChevronsUpDown, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 
 interface MultiSelectProps {
@@ -25,16 +21,14 @@ export function MultiSelect({
   selected,
   onChange,
   placeholder = '选择...',
-  allowCustom = false,
+  allowCustom = false
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [searchValue, setSearchValue] = React.useState('');
 
   const filteredOptions = React.useMemo(() => {
     if (!searchValue) return options;
-    return options.filter((option) =>
-      option.toLowerCase().includes(searchValue.toLowerCase())
-    );
+    return options.filter((option) => option.toLowerCase().includes(searchValue.toLowerCase()));
   }, [options, searchValue]);
 
   const handleSelect = (value: string) => {
@@ -75,9 +69,7 @@ export function MultiSelect({
             className="w-full justify-between"
           >
             <span className="truncate">
-              {selected.length > 0
-                ? `已选择 ${selected.length} 项`
-                : placeholder}
+              {selected.length > 0 ? `已选择 ${selected.length} 项` : placeholder}
             </span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -101,9 +93,7 @@ export function MultiSelect({
               </div>
             )}
             {filteredOptions.length === 0 && !allowCustom && (
-              <div className="py-6 text-center text-sm text-slate-500">
-                没有找到选项
-              </div>
+              <div className="py-6 text-center text-sm text-slate-500">没有找到选项</div>
             )}
             {filteredOptions.map((option) => (
               <div
@@ -128,11 +118,7 @@ export function MultiSelect({
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {selected.map((item) => (
-            <Badge
-              key={item}
-              variant="secondary"
-              className="flex items-center gap-1"
-            >
+            <Badge key={item} variant="secondary" className="flex items-center gap-1">
               {item}
               <button
                 type="button"

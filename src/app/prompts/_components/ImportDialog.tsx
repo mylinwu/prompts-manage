@@ -1,7 +1,14 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useRequest } from 'ahooks';
 import { Upload } from 'lucide-react';
@@ -32,7 +39,7 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -75,9 +82,7 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
         <div className="mt-4">
           <div className="border-2 border-dashed border-slate-300 rounded-lg p-8 text-center">
             <Upload className="w-12 h-12 mx-auto mb-4 text-slate-400" />
-            <p className="text-sm text-slate-600 mb-4">
-              选择符合 Cherry Studio 格式的 JSON 文件
-            </p>
+            <p className="text-sm text-slate-600 mb-4">选择符合 Cherry Studio 格式的 JSON 文件</p>
             <input
               ref={fileInputRef}
               type="file"
@@ -115,4 +120,3 @@ export function ImportDialog({ open, onOpenChange, onSuccess }: ImportDialogProp
     </Dialog>
   );
 }
-

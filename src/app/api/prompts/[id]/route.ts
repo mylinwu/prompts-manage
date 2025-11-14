@@ -9,7 +9,7 @@ import {
   serializeDocument,
   validateBody,
   ApiError,
-  AuthContext,
+  AuthContext
 } from '@/lib/api-utils';
 import { z } from 'zod';
 
@@ -21,7 +21,7 @@ const updatePromptSchema = z.object({
   prompt: z.string().optional(),
   emoji: z.string().optional(),
   description: z.string().optional(),
-  groups: z.array(z.string()).optional(),
+  groups: z.array(z.string()).optional()
 });
 
 export const GET = withAuth(
@@ -100,4 +100,3 @@ export const DELETE = withAuth(
     return { success: true, message: '删除成功' };
   }
 );
-

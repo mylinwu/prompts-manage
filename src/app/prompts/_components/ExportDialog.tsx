@@ -1,6 +1,13 @@
 'use client';
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useRequest } from 'ahooks';
 import { Download } from 'lucide-react';
@@ -16,9 +23,10 @@ export function ExportDialog({ open, onOpenChange, selectedIds }: ExportDialogPr
   const { showAlert } = useAlert();
   const { loading, run: exportPrompts } = useRequest(
     async () => {
-      const url = selectedIds && selectedIds.length > 0
-        ? `/api/prompts/export?ids=${selectedIds.join(',')}`
-        : '/api/prompts/export';
+      const url =
+        selectedIds && selectedIds.length > 0
+          ? `/api/prompts/export?ids=${selectedIds.join(',')}`
+          : '/api/prompts/export';
 
       const response = await fetch(url);
 
@@ -47,7 +55,7 @@ export function ExportDialog({ open, onOpenChange, selectedIds }: ExportDialogPr
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -66,9 +74,7 @@ export function ExportDialog({ open, onOpenChange, selectedIds }: ExportDialogPr
               ? `将导出 ${selectedIds.length} 个选中的提示词`
               : '将导出所有提示词'}
           </p>
-          <p className="text-xs text-slate-500">
-            导出格式符合 Cherry Studio 标准
-          </p>
+          <p className="text-xs text-slate-500">导出格式符合 Cherry Studio 标准</p>
         </div>
 
         <DialogFooter>
@@ -83,4 +89,3 @@ export function ExportDialog({ open, onOpenChange, selectedIds }: ExportDialogPr
     </Dialog>
   );
 }
-

@@ -5,7 +5,7 @@ const uri = process.env.MONGODB_URI;
 if (!uri) throw new Error('MONGODB_URI is not set');
 
 const options: MongoClientOptions = {
-  appName: "devrel.vercel.integration",
+  appName: 'devrel.vercel.integration'
 };
 
 let client: MongoClient;
@@ -25,7 +25,7 @@ if (process.env.NODE_ENV === 'development') {
 } else {
   // In production mode, it's best to not use a global variable.
   client = new MongoClient(uri, options);
-  
+
   // Attach the client to ensure proper cleanup on function suspension
   attachDatabasePool(client);
 }

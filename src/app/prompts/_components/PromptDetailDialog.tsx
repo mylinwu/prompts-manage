@@ -15,7 +15,7 @@ interface PromptDetailDialogProps {
 
 export function PromptDetailDialog({ open, onOpenChange, prompt }: PromptDetailDialogProps) {
   const { showAlert } = useAlert();
-  
+
   if (!prompt) return null;
 
   const handleCopy = () => {
@@ -38,9 +38,7 @@ export function PromptDetailDialog({ open, onOpenChange, prompt }: PromptDetailD
             )}
             <div className="flex-1">
               <h2 className="text-2xl font-bold mb-2">{prompt.name}</h2>
-              {prompt.description && (
-                <p className="text-slate-600 mb-3">{prompt.description}</p>
-              )}
+              {prompt.description && <p className="text-slate-600 mb-3">{prompt.description}</p>}
               <div className="flex flex-wrap gap-2">
                 {prompt.groups.map((group) => (
                   <Badge key={group} variant="secondary">
@@ -84,4 +82,3 @@ export function PromptDetailDialog({ open, onOpenChange, prompt }: PromptDetailD
     </Dialog>
   );
 }
-

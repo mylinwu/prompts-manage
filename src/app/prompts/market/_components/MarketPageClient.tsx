@@ -50,12 +50,12 @@ export function MarketPageClient() {
     {
       manual: true,
       cacheKey: `market-prompts-${selectedGroup || 'all'}-${searchText || ''}`,
-      staleTime: 5 * 60 * 1000, // 5分钟缓存
+      // staleTime: 5 * 60 * 1000, // 5分钟缓存
       onSuccess: ({ data, append }) => {
         if (append) {
           setPrompts((prev) => {
             // 创建一个 Set 来存储已存在的 ID
-            const existingIds = new Set(prev.map(p => p.id));
+            const existingIds = new Set(prev.map((p) => p.id));
             // 只添加不重复的新数据
             const newPrompts = data.prompts.filter((p: MarketPromptData) => !existingIds.has(p.id));
             return [...prev, ...newPrompts];
@@ -65,7 +65,7 @@ export function MarketPageClient() {
         }
         setTotal(data.total);
         setHasMore(data.page < data.totalPages);
-      },
+      }
     }
   );
 
@@ -80,8 +80,8 @@ export function MarketPageClient() {
       staleTime: 10 * 60 * 1000, // 10分钟缓存
       onSuccess: (data) => {
         setGroups(data.groups);
-        setGroupCounts({ '全部': data.total, ...data.groupCounts });
-      },
+        setGroupCounts({ 全部: data.total, ...data.groupCounts });
+      }
     }
   );
 
@@ -104,7 +104,7 @@ export function MarketPageClient() {
               ? {
                   ...p,
                   isFavorited: data.isFavorited,
-                  favoriteCount: p.favoriteCount + (data.isFavorited ? 1 : -1),
+                  favoriteCount: p.favoriteCount + (data.isFavorited ? 1 : -1)
                 }
               : p
           )
@@ -112,7 +112,7 @@ export function MarketPageClient() {
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -134,7 +134,7 @@ export function MarketPageClient() {
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -198,7 +198,6 @@ export function MarketPageClient() {
     setShowDetailDialog(true);
   };
 
-
   return (
     <div className="flex h-[calc(100vh-3.5rem)] md:h-[calc(100vh-3rem)]">
       {/* 左侧分组导航 */}
@@ -224,7 +223,10 @@ export function MarketPageClient() {
               }`}
             >
               <span className="truncate">{group}</span>
-              <Badge variant={selectedGroup === group ? 'outline' : 'secondary'} className="text-xs">
+              <Badge
+                variant={selectedGroup === group ? 'outline' : 'secondary'}
+                className="text-xs"
+              >
                 {groupCounts[group] || 0}
               </Badge>
             </button>
@@ -238,8 +240,12 @@ export function MarketPageClient() {
         <div className="border-b border-slate-200 p-3 md:p-4">
           <div className="flex items-center justify-between mb-3 md:mb-4">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg md:text-xl font-semibold truncate">{searchText ? '搜索结果' : selectedGroup}</h1>
-              <Badge variant="secondary" className="text-xs">{total}</Badge>
+              <h1 className="text-lg md:text-xl font-semibold truncate">
+                {searchText ? '搜索结果' : selectedGroup}
+              </h1>
+              <Badge variant="secondary" className="text-xs">
+                {total}
+              </Badge>
             </div>
           </div>
 
@@ -307,4 +313,3 @@ export function MarketPageClient() {
     </div>
   );
 }
-

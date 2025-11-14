@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -24,7 +31,14 @@ interface EditPromptDialogProps {
   onVersionHistory?: (promptId: string) => void;
 }
 
-export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availableGroups, onVersionHistory }: EditPromptDialogProps) {
+export function EditPromptDialog({
+  open,
+  onOpenChange,
+  prompt,
+  onSuccess,
+  availableGroups,
+  onVersionHistory
+}: EditPromptDialogProps) {
   const { showAlert } = useAlert();
   const [name, setName] = useState('');
   const [promptText, setPromptText] = useState('');
@@ -48,7 +62,13 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
   const { loading, run: updatePrompt } = useRequest(
     async () => {
       if (!prompt) return;
-      return await api.patch(`/prompts/${prompt.id}`, { name, prompt: promptText, emoji, description, groups: selectedGroups });
+      return await api.patch(`/prompts/${prompt.id}`, {
+        name,
+        prompt: promptText,
+        emoji,
+        description,
+        groups: selectedGroups
+      });
     },
     {
       manual: true,
@@ -58,7 +78,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -78,7 +98,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
       },
       onError: (error) => {
         showAlert({ description: error.message });
-      },
+      }
     }
   );
 
@@ -87,7 +107,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
       showAlert({ description: '名称和提示词内容不能为空' });
       return;
     }
-    
+
     // 如果是创建版本模式，先保存再创建版本
     if (showCreateVersion) {
       try {
@@ -100,7 +120,6 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
       updatePrompt();
     }
   };
-
 
   if (!prompt) return null;
 
@@ -118,7 +137,11 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">Emoji</label>
             <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
               <PopoverTrigger>
-                <Button type="button" variant="outline" className={cn("w-12 h-12", emoji ? "text-2xl" : "text-sm")}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn('w-12 h-12', emoji ? 'text-2xl' : 'text-sm')}
+                >
                   {emoji || '选择'}
                 </Button>
               </PopoverTrigger>
@@ -138,13 +161,23 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">
               名称 <span className="text-red-500">*</span>
             </label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="输入名称" className="text-sm md:text-base" />
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="输入名称"
+              className="text-sm md:text-base"
+            />
           </div>
 
           {/* 描述 */}
           <div>
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">描述</label>
-            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="输入描述" className="text-sm md:text-base" />
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="输入描述"
+              className="text-sm md:text-base"
+            />
           </div>
 
           {/* 分组 */}
@@ -158,7 +191,7 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
               allowCustom={true}
             />
           </div>
-          
+
           {/* 提示词内容 */}
           <div>
             <label className="block text-xs md:text-sm font-medium mb-1 md:mb-2">
@@ -173,16 +206,15 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
             />
             <div className="text-xs text-slate-500 mt-1">字符数: {promptText.length}</div>
           </div>
-
         </div>
 
         <DialogFooter className="mt-4 md:mt-6 flex-col sm:flex-row gap-2">
           <div className="flex flex-col sm:flex-row gap-2 w-full">
             <div className="flex gap-2 flex-1">
               {!showCreateVersion && (
-                <Button 
-                  variant="outline" 
-                  onClick={() => onVersionHistory?.(prompt?.id || '')} 
+                <Button
+                  variant="outline"
+                  onClick={() => onVersionHistory?.(prompt?.id || '')}
                   disabled={loading}
                   className="flex-1 sm:flex-initial"
                 >
@@ -191,9 +223,9 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
                 </Button>
               )}
               {!showCreateVersion ? (
-                <Button 
-                  variant="outline" 
-                  onClick={() => setShowCreateVersion(true)} 
+                <Button
+                  variant="outline"
+                  onClick={() => setShowCreateVersion(true)}
                   disabled={loading}
                   className="flex-1 sm:flex-initial"
                 >
@@ -220,11 +252,24 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
               )}
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading} className="flex-1 sm:flex-initial">
+              <Button
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                disabled={loading}
+                className="flex-1 sm:flex-initial"
+              >
                 取消
               </Button>
-              <Button onClick={handleSubmit} disabled={loading || creatingVersion} className="flex-1 sm:flex-initial">
-                {loading || creatingVersion ? '保存中...' : (showCreateVersion ? '保存为新版本' : '保存')}
+              <Button
+                onClick={handleSubmit}
+                disabled={loading || creatingVersion}
+                className="flex-1 sm:flex-initial"
+              >
+                {loading || creatingVersion
+                  ? '保存中...'
+                  : showCreateVersion
+                    ? '保存为新版本'
+                    : '保存'}
               </Button>
             </div>
           </div>
@@ -233,4 +278,3 @@ export function EditPromptDialog({ open, onOpenChange, prompt, onSuccess, availa
     </Dialog>
   );
 }
-

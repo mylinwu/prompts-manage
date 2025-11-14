@@ -15,4 +15,3 @@ export async function GET(req: NextRequest) {
     return new Response((err as Error).message, { status: 500 });
   }
 }
-

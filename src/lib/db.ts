@@ -23,4 +23,3 @@ export function ensureAuth(headers: Headers) {
 export function getDefaultCollectionName() {
   return process.env.TEST_DB_COLLECTION || 'prompts';
 }
-

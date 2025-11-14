@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthSession } from './auth';
+import { logger } from '@/lib/logger';
 import { z, ZodSchema } from 'zod';
 import { ObjectId } from 'mongodb';
 
@@ -62,10 +63,7 @@ export type ApiHandler<T = unknown, TContext = Record<string, unknown>> = (
 /**
  * 创建成功响应
  */
-export function createSuccessResponse<T>(
-  data: T,
-  status = 200
-): NextResponse<ApiResponse<T>> {
+export function createSuccessResponse<T>(data: T, status = 200): NextResponse<ApiResponse<T>> {
   return NextResponse.json({ data }, { status });
 }
 
@@ -80,7 +78,7 @@ export function createErrorResponse(
     return NextResponse.json(
       {
         error: error.message,
-        code: error.code,
+        code: error.code
       },
       { status: error.statusCode }
     );
@@ -106,7 +104,7 @@ export function createPaginatedResponse<T>(
     total,
     page,
     pageSize,
-    totalPages: Math.ceil(total / pageSize),
+    totalPages: Math.ceil(total / pageSize)
   });
 }
 
@@ -114,10 +112,7 @@ export function createPaginatedResponse<T>(
  * 认证中间件 - 要求用户必须登录
  */
 export function withAuth<T = any>(
-  handler: (
-    request: NextRequest,
-    context: AuthContext & { params?: Promise<any> }
-  ) => Promise<T>
+  handler: (request: NextRequest, context: AuthContext & { params?: Promise<any> }) => Promise<T>
 ) {
   return async (
     request: NextRequest,
@@ -127,33 +122,28 @@ export function withAuth<T = any>(
       const session = await getAuthSession();
 
       if (!session?.user?.id) {
-        return createErrorResponse(
-          new ApiError(401, '未授权，请先登录', 'UNAUTHORIZED')
-        );
+        return createErrorResponse(new ApiError(401, '未授权，请先登录', 'UNAUTHORIZED'));
       }
 
       const authContext: AuthContext = {
         userId: session.user.id,
-        user: session.user,
+        user: session.user
       };
 
       const result = await handler(request, {
         ...authContext,
-        params: context?.params,
+        params: context?.params
       });
 
       return createSuccessResponse(result);
     } catch (error) {
-      console.error('API 错误:', error);
+      logger.error('API 错误:', error);
 
       if (error instanceof ApiError) {
         return createErrorResponse(error);
       }
 
-      return createErrorResponse(
-        error instanceof Error ? error.message : '服务器内部错误',
-        500
-      );
+      return createErrorResponse(error instanceof Error ? error.message : '服务器内部错误', 500);
     }
   };
 }
@@ -177,27 +167,24 @@ export function withOptionalAuth<T = any>(
       const authContext: Partial<AuthContext> = session?.user?.id
         ? {
             userId: session.user.id,
-            user: session.user,
+            user: session.user
           }
         : {};
 
       const result = await handler(request, {
         ...authContext,
-        params: context?.params,
+        params: context?.params
       });
 
       return createSuccessResponse(result);
     } catch (error) {
-      console.error('API 错误:', error);
+      logger.error('API 错误:', error);
 
       if (error instanceof ApiError) {
         return createErrorResponse(error);
       }
 
-      return createErrorResponse(
-        error instanceof Error ? error.message : '服务器内部错误',
-        500
-      );
+      return createErrorResponse(error instanceof Error ? error.message : '服务器内部错误', 500);
     }
   };
 }
@@ -240,11 +227,7 @@ export function getQueryParams(request: NextRequest) {
 /**
  * 获取分页参数
  */
-export function getPaginationParams(
-  request: NextRequest,
-  defaultPageSize = 20,
-  maxPageSize = 100
-) {
+export function getPaginationParams(request: NextRequest, defaultPageSize = 20, maxPageSize = 100) {
   const searchParams = getQueryParams(request);
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
   const pageSize = Math.min(
@@ -256,7 +239,7 @@ export function getPaginationParams(
     page,
     pageSize,
     skip: (page - 1) * pageSize,
-    limit: pageSize,
+    limit: pageSize
   };
 }
 
@@ -286,16 +269,16 @@ export function ensureOwnership(
 /**
  * 处理动态路由参数
  */
-export async function getRouteParams<T extends Record<string, string>>(
-  context: { params: Promise<T> }
-): Promise<T>;
-export async function getRouteParams<T extends Record<string, string>>(
-  context: { params?: Promise<T> }
-): Promise<T>;
+export async function getRouteParams<T extends Record<string, string>>(context: {
+  params: Promise<T>;
+}): Promise<T>;
+export async function getRouteParams<T extends Record<string, string>>(context: {
+  params?: Promise<T>;
+}): Promise<T>;
 
-export async function getRouteParams<T extends Record<string, string>>(
-  context: { params?: Promise<T> }
-): Promise<T> {
+export async function getRouteParams<T extends Record<string, string>>(context: {
+  params?: Promise<T>;
+}): Promise<T> {
   if (!context.params) {
     throw new Error('路由参数缺失');
   }
@@ -317,7 +300,7 @@ export function serializeDocument<T extends { _id: ObjectId; createdAt?: Date; u
     ...rest,
     id: _id.toString(),
     ...(createdAt && { createdAt: createdAt.toISOString() }),
-    ...(updatedAt && { updatedAt: updatedAt.toISOString() }),
+    ...(updatedAt && { updatedAt: updatedAt.toISOString() })
   };
 }
 
@@ -340,11 +323,11 @@ export function serializeDocuments<T extends { _id: ObjectId; createdAt?: Date; 
  * 限流配置
  */
 export interface RateLimitConfig {
-  windowMs: number;      // 时间窗口（毫秒）
-  max: number;           // 窗口内最大请求数
+  windowMs: number; // 时间窗口（毫秒）
+  max: number; // 窗口内最大请求数
   keyType?: 'user' | 'ip'; // 限流维度：用户或 IP
-  identifier?: string;   // 可选标识符，用于区分不同的 API
-  message?: string;      // 自定义错误消息
+  identifier?: string; // 可选标识符，用于区分不同的 API
+  message?: string; // 自定义错误消息
 }
 
 /**
@@ -364,14 +347,17 @@ const rateLimitStore = new Map<string, RateLimitEntry>();
 /**
  * 定期清理过期的限流记录（每 5 分钟）
  */
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of rateLimitStore.entries()) {
-    if (now > entry.resetAt) {
-      rateLimitStore.delete(key);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [key, entry] of rateLimitStore.entries()) {
+      if (now > entry.resetAt) {
+        rateLimitStore.delete(key);
+      }
     }
-  }
-}, 5 * 60 * 1000);
+  },
+  5 * 60 * 1000
+);
 
 /**
  * 获取限流键
@@ -382,16 +368,16 @@ function getRateLimitKey(
   config: RateLimitConfig
 ): string {
   const keyType = config.keyType || 'user';
-  
+
   let baseKey: string;
   if (keyType === 'user' && userId) {
     baseKey = `user:${userId}`;
   } else {
     // 获取 IP 地址
     const forwarded = request.headers.get('x-forwarded-for');
-    const ip = forwarded ? forwarded.split(',')[0].trim() : 
-               request.headers.get('x-real-ip') || 
-               'unknown';
+    const ip = forwarded
+      ? forwarded.split(',')[0].trim()
+      : request.headers.get('x-real-ip') || 'unknown';
     baseKey = `ip:${ip}`;
   }
 
@@ -429,7 +415,7 @@ function checkRateLimit(
 
 /**
  * 限流中间件
- * 
+ *
  * @example
  * // 按用户限流
  * export const POST = withAuth(
@@ -438,7 +424,7 @@ function checkRateLimit(
  *     { windowMs: 60000, max: 10, keyType: 'user' }
  *   )
  * );
- * 
+ *
  * // 按 IP 限流（公开接口）
  * export const GET = withRateLimit(
  *   async (request) => { ... },
@@ -452,26 +438,23 @@ export function withRateLimit<T = any>(
   return async (request: NextRequest, context: T) => {
     try {
       // 获取 userId（如果有）
-      const userId = context && typeof context === 'object' && 'userId' in context 
-        ? (context as { userId?: string }).userId 
-        : undefined;
+      const userId =
+        context && typeof context === 'object' && 'userId' in context
+          ? (context as { userId?: string }).userId
+          : undefined;
 
       // 生成限流键
       const key = getRateLimitKey(request, userId, config);
 
       // 检查限流
-      const { allowed, remaining, resetAt } = checkRateLimit(
-        key,
-        config.windowMs,
-        config.max
-      );
+      const { allowed, remaining, resetAt } = checkRateLimit(key, config.windowMs, config.max);
 
       // 如果超限，抛出错误
       if (!allowed) {
         const resetDate = new Date(resetAt);
-        const message = config.message || 
-          `请求过于频繁，请在 ${resetDate.toLocaleTimeString('zh-CN')} 后重试`;
-        
+        const message =
+          config.message || `请求过于频繁，请在 ${resetDate.toLocaleTimeString('zh-CN')} 后重试`;
+
         throw new ApiError(429, message, 'RATE_LIMIT_EXCEEDED');
       }
 
@@ -491,13 +474,13 @@ export function withRateLimit<T = any>(
       response.headers.set('X-RateLimit-Limit', config.max.toString());
       response.headers.set('X-RateLimit-Remaining', remaining.toString());
       response.headers.set('X-RateLimit-Reset', Math.floor(resetAt / 1000).toString());
-      
+
       return response;
     } catch (error) {
       if (error instanceof ApiError) {
         return createErrorResponse(error);
       }
-      console.error('Rate limit error:', error);
+      logger.error('Rate limit error:', error);
       return createErrorResponse('服务器错误', 500);
     }
   };

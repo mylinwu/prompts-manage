@@ -24,7 +24,7 @@ export function PromptCard({
   onDelete,
   onVersion,
   onPublish,
-  isMyPrompts = true,
+  isMyPrompts = true
 }: PromptCardProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
@@ -59,7 +59,7 @@ export function PromptCard({
       const rect = menuRef.current.getBoundingClientRect();
       setMenuPosition({
         top: rect.bottom + window.scrollY + 4,
-        left: rect.right + window.scrollX - 160, // 160 是菜单宽度
+        left: rect.right + window.scrollX - 160 // 160 是菜单宽度
       });
     }
   }, [showMenu]);
@@ -114,73 +114,75 @@ export function PromptCard({
                   >
                     <MoreVertical className="w-4 h-4" />
                   </button>
-                  {showMenu && typeof window !== 'undefined' && createPortal(
-                    <>
-                      <div
-                        className="fixed inset-0 z-[9998]"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShowMenu(false);
-                        }}
-                      />
-                      <div
-                        ref={menuContainerRef}
-                        className="fixed w-40 rounded-md bg-white shadow-lg border border-slate-200 py-1 z-[9999]"
-                        style={{
-                          top: `${menuPosition.top}px`,
-                          left: `${menuPosition.left}px`,
-                          opacity: menuPosition.top === 0 ? 0 : 1,
-                          transition: 'opacity 0.1s',
-                        }}
-                      >
-                        <button
-                          className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2"
+                  {showMenu &&
+                    typeof window !== 'undefined' &&
+                    createPortal(
+                      <>
+                        <div
+                          className="fixed inset-0 z-[9998]"
                           onClick={(e) => {
                             e.stopPropagation();
                             setShowMenu(false);
-                            onEdit?.();
+                          }}
+                        />
+                        <div
+                          ref={menuContainerRef}
+                          className="fixed w-40 rounded-md bg-white shadow-lg border border-slate-200 py-1 z-[9999]"
+                          style={{
+                            top: `${menuPosition.top}px`,
+                            left: `${menuPosition.left}px`,
+                            opacity: menuPosition.top === 0 ? 0 : 1,
+                            transition: 'opacity 0.1s'
                           }}
                         >
-                          <Edit className="w-4 h-4" />
-                          编辑
-                        </button>
-                        <button
-                          className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowMenu(false);
-                            onVersion?.();
-                          }}
-                        >
-                          <FileText className="w-4 h-4" />
-                          版本历史
-                        </button>
-                        <button
-                          className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowMenu(false);
-                            onPublish?.();
-                          }}
-                        >
-                          <Upload className="w-4 h-4" />
-                          {prompt.isPublished ? '更新到市场' : '发布到市场'}
-                        </button>
-                        <button
-                          className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2 text-red-600"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowMenu(false);
-                            onDelete?.();
-                          }}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                          删除
-                        </button>
-                      </div>
-                    </>,
-                    document.body
-                  )}
+                          <button
+                            className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowMenu(false);
+                              onEdit?.();
+                            }}
+                          >
+                            <Edit className="w-4 h-4" />
+                            编辑
+                          </button>
+                          <button
+                            className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowMenu(false);
+                              onVersion?.();
+                            }}
+                          >
+                            <FileText className="w-4 h-4" />
+                            版本历史
+                          </button>
+                          <button
+                            className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowMenu(false);
+                              onPublish?.();
+                            }}
+                          >
+                            <Upload className="w-4 h-4" />
+                            {prompt.isPublished ? '更新到市场' : '发布到市场'}
+                          </button>
+                          <button
+                            className="w-full px-4 py-2 text-sm text-left hover:bg-slate-100 flex items-center gap-2 text-red-600"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowMenu(false);
+                              onDelete?.();
+                            }}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                            删除
+                          </button>
+                        </div>
+                      </>,
+                      document.body
+                    )}
                 </>
               )}
             </div>
@@ -199,4 +201,3 @@ export function PromptCard({
     </div>
   );
 }
-

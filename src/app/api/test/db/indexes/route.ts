@@ -30,4 +30,3 @@ export async function POST(req: NextRequest) {
     return new Response((err as Error).message, { status: 500 });
   }
 }
-

@@ -24,7 +24,7 @@ const PopoverContext = React.createContext<{
   setOpen: (open: boolean) => void;
 }>({
   open: false,
-  setOpen: () => {},
+  setOpen: () => {}
 });
 
 const Popover = ({ open: controlledOpen, onOpenChange, children }: PopoverProps) => {
@@ -46,7 +46,7 @@ const PopoverTrigger = ({ children, asChild }: PopoverTriggerProps) => {
 
   if (asChild && React.isValidElement(children)) {
     return React.cloneElement(children, {
-      onClick: handleClick,
+      onClick: handleClick
     } as React.Attributes);
   }
 
@@ -81,7 +81,7 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
           {
             'left-0': align === 'start',
             'left-1/2 -translate-x-1/2': align === 'center',
-            'right-0': align === 'end',
+            'right-0': align === 'end'
           },
           className
         )}
@@ -95,4 +95,3 @@ const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
 PopoverContent.displayName = 'PopoverContent';
 
 export { Popover, PopoverTrigger, PopoverContent };
-

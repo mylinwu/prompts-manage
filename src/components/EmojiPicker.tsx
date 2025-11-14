@@ -5,7 +5,9 @@ import { Suspense } from 'react';
 
 const EmojiPickerReact = dynamic(() => import('emoji-picker-react'), {
   ssr: false,
-  loading: () => <div className="w-[350px] h-[450px] flex items-center justify-center">加载中...</div>,
+  loading: () => (
+    <div className="w-[350px] h-[450px] flex items-center justify-center">加载中...</div>
+  )
 });
 
 interface EmojiPickerProps {
@@ -14,7 +16,11 @@ interface EmojiPickerProps {
 
 export function EmojiPicker({ onEmojiClick }: EmojiPickerProps) {
   return (
-    <Suspense fallback={<div className="w-[350px] h-[450px] flex items-center justify-center">加载中...</div>}>
+    <Suspense
+      fallback={
+        <div className="w-[350px] h-[450px] flex items-center justify-center">加载中...</div>
+      }
+    >
       <EmojiPickerReact
         onEmojiClick={(emojiData) => onEmojiClick(emojiData.emoji)}
         width={350}
@@ -25,4 +31,3 @@ export function EmojiPicker({ onEmojiClick }: EmojiPickerProps) {
     </Suspense>
   );
 }
-

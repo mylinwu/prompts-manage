@@ -33,7 +33,9 @@ export default async function Home() {
           ) : (
             <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center px-4">
               <Link href="/register" className="w-full sm:w-auto">
-                <Button size="lg" className="w-full sm:w-auto">立即开始</Button>
+                <Button size="lg" className="w-full sm:w-auto">
+                  立即开始
+                </Button>
               </Link>
               <Link href="/login" className="w-full sm:w-auto">
                 <Button size="lg" variant="outline" className="w-full sm:w-auto">
@@ -82,7 +84,8 @@ export default async function Home() {
             </div>
             <h3 className="text-lg md:text-xl font-semibold mb-2">RSS 订阅分享</h3>
             <p className="text-sm md:text-base text-slate-600">
-              生成专属 RSS 订阅链接，一键分享你的提示词库。完美兼容 Cherry Studio 订阅功能，实时同步更新。
+              生成专属 RSS 订阅链接，一键分享你的提示词库。完美兼容 Cherry Studio
+              订阅功能，实时同步更新。
             </p>
           </div>
 
@@ -107,11 +110,15 @@ export default async function Home() {
           </p>
           {session?.user ? (
             <Link href="/prompts" className="inline-block w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto">前往我的提示词</Button>
+              <Button size="lg" className="w-full sm:w-auto">
+                前往我的提示词
+              </Button>
             </Link>
           ) : (
             <Link href="/register" className="inline-block w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto">免费注册</Button>
+              <Button size="lg" className="w-full sm:w-auto">
+                免费注册
+              </Button>
             </Link>
           )}
         </div>

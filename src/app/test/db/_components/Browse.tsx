@@ -10,15 +10,25 @@ async function fetchJson(path: string) {
 
 export function Browse() {
   const [search, setSearch] = useState('');
-  const { data, loading, error, refresh } = useRequest(() => fetchJson(`/api/test/db/records?page=1&pageSize=10&search=${encodeURIComponent(search)}`), {
-    refreshDeps: [search],
-  });
+  const { data, loading, error, refresh } = useRequest(
+    () => fetchJson(`/api/test/db/records?page=1&pageSize=10&search=${encodeURIComponent(search)}`),
+    {
+      refreshDeps: [search]
+    }
+  );
 
   return (
     <div className="space-y-3">
       <div className="flex gap-2 items-center">
-        <input className="border px-3 py-2 rounded w-64" placeholder="搜索 name/text" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <button className="px-3 py-2 rounded border" onClick={() => refresh()}>搜索</button>
+        <input
+          className="border px-3 py-2 rounded w-64"
+          placeholder="搜索 name/text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <button className="px-3 py-2 rounded border" onClick={() => refresh()}>
+          搜索
+        </button>
       </div>
 
       {loading ? (
@@ -44,7 +54,9 @@ export function Browse() {
                   <td className="p-2 border">{it.name}</td>
                   <td className="p-2 border">{it.text}</td>
                   <td className="p-2 border">{Array.isArray(it.tags) ? it.tags.join(', ') : ''}</td>
-                  <td className="p-2 border">{it.updatedAt ? new Date(it.updatedAt).toLocaleString() : ''}</td>
+                  <td className="p-2 border">
+                    {it.updatedAt ? new Date(it.updatedAt).toLocaleString() : ''}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -54,4 +66,3 @@ export function Browse() {
     </div>
   );
 }
-
