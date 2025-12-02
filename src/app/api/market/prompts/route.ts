@@ -1,12 +1,6 @@
-import { getCollection } from '@/lib/db';
-import { Favorite, MarketPrompt } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
-import {
-  withOptionalAuth,
-  getPaginationParams,
-  serializeDocuments,
-  AuthContext
-} from '@/lib/api-utils';
+import { withOptionalAuth, getPaginationParams, AuthContext } from '@/lib/api-utils';
 
 // 强制动态渲染，因为使用了认证相关的 headers
 export const dynamic = 'force-dynamic';
@@ -21,41 +15,50 @@ export const GET = withOptionalAuth(async (request: NextRequest, context: Partia
   const search = searchParams.get('search');
   const { page, pageSize: limit, skip } = getPaginationParams(request, 50, 100);
 
-  const collection = await getCollection<MarketPrompt>('market_prompts');
-  const query: Record<string, unknown> = {};
+  const where = {
+    ...(group && group !== '全部' ? { groups: { has: group } } : {}),
+    ...(search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' as const } },
+            { description: { contains: search, mode: 'insensitive' as const } }
+          ]
+        }
+      : {})
+  };
 
-  if (group && group !== '全部') {
-    query.groups = group;
-  }
-
-  if (search) {
-    query.$or = [
-      { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } }
-    ];
-  }
-
-  const total = await collection.countDocuments(query);
-  const prompts = await collection
-    .find(query)
-    .sort({ favoriteCount: -1, publishedAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .toArray();
+  const [total, prompts] = await Promise.all([
+    prisma.marketPrompt.count({ where }),
+    prisma.marketPrompt.findMany({
+      where,
+      orderBy: [{ favoriteCount: 'desc' }, { publishedAt: 'desc' }],
+      skip,
+      take: limit
+    })
+  ]);
 
   // 如果用户已登录，检查收藏状态
   let favoriteIds: Set<string> = new Set();
   if (userId) {
-    const favoritesCollection = await getCollection<Favorite>('favorites');
-    const favorites = await favoritesCollection.find({ userId }).toArray();
+    const favorites = await prisma.favorite.findMany({
+      where: { userId },
+      select: { marketPromptId: true }
+    });
     favoriteIds = new Set(favorites.map((f) => f.marketPromptId));
   }
 
   const data = prompts.map((p) => ({
-    ...serializeDocuments([p])[0],
+    id: p.id,
+    originalPromptId: p.originalPromptId,
+    userId: p.userId,
+    name: p.name,
+    prompt: p.prompt,
+    emoji: p.emoji,
+    description: p.description,
+    groups: p.groups,
     publishedAt: p.publishedAt.toISOString(),
     favoriteCount: p.favoriteCount,
-    isFavorited: userId ? favoriteIds.has(p._id.toString()) : false
+    isFavorited: userId ? favoriteIds.has(p.id) : false
   }));
 
   return {

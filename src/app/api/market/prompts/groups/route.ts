@@ -1,5 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { MarketPrompt } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import { createSuccessResponse, createErrorResponse } from '@/lib/api-utils';
 import { logger } from '@/lib/logger';
@@ -9,8 +8,9 @@ export const revalidate = 600;
 // 公开 API，不需要认证
 export async function GET(request: NextRequest) {
   try {
-    const collection = await getCollection<MarketPrompt>('market_prompts');
-    const prompts = await collection.find({}).toArray();
+    const prompts = await prisma.marketPrompt.findMany({
+      select: { groups: true }
+    });
 
     // 提取所有唯一的分组并统计数量
     const groupCounts: Record<string, number> = {};

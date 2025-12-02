@@ -1,5 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { AgentFormat, Prompt } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import { withAuth, validateBody, withRateLimit, AuthContext } from '@/lib/api-utils';
 import { z } from 'zod';
@@ -30,29 +29,23 @@ export const POST = withAuth(
       // 验证请求体
       const { agents } = await validateBody(request, importSchema);
 
-      const collection = await getCollection<Prompt>('prompts');
-      const now = new Date();
-
-      // 转换为 Prompt 格式
-      const newPrompts: Omit<Prompt, '_id'>[] = agents.map((agent) => ({
-        userId,
-        name: agent.name,
-        prompt: agent.prompt,
-        emoji: agent.emoji || '',
-        description: agent.description || '',
-        groups: agent.group || [],
-        isPublished: false,
-        createdAt: now,
-        updatedAt: now
-      }));
-
-      // 批量插入
-      const result = await collection.insertMany(newPrompts as Prompt[]);
+      // 批量创建提示词
+      const result = await prisma.prompt.createMany({
+        data: agents.map((agent) => ({
+          userId,
+          name: agent.name,
+          prompt: agent.prompt,
+          emoji: agent.emoji || '',
+          description: agent.description || '',
+          groups: agent.group || [],
+          isPublished: false
+        }))
+      });
 
       return {
         success: true,
-        count: result.insertedCount,
-        message: `成功导入 ${result.insertedCount} 个提示词`
+        count: result.count,
+        message: `成功导入 ${result.count} 个提示词`
       };
     },
     {

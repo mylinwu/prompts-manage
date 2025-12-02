@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthSession } from './auth';
 import { logger } from '@/lib/logger';
 import { z, ZodSchema } from 'zod';
-import { ObjectId } from 'mongodb';
 
 /**
  * API 错误类型
@@ -244,13 +243,14 @@ export function getPaginationParams(request: NextRequest, defaultPageSize = 20, 
 }
 
 /**
- * 验证 ObjectId
+ * 验证 MongoDB ObjectId 格式
  */
-export function validateObjectId(id: string, fieldName = 'ID'): ObjectId {
-  if (!ObjectId.isValid(id)) {
+export function validateObjectId(id: string, fieldName = 'ID'): string {
+  // MongoDB ObjectId 是 24 位十六进制字符串
+  if (!/^[a-fA-F0-9]{24}$/.test(id)) {
     throw new ApiError(400, `无效的 ${fieldName}`, 'INVALID_ID');
   }
-  return new ObjectId(id);
+  return id;
 }
 
 /**
@@ -286,19 +286,17 @@ export async function getRouteParams<T extends Record<string, string>>(context: 
 }
 
 /**
- * 序列化 MongoDB 文档为 JSON
+ * 序列化 Prisma 文档为 JSON
  */
-export function serializeDocument<T extends { _id: ObjectId; createdAt?: Date; updatedAt?: Date }>(
+export function serializeDocument<T extends { id: string; createdAt?: Date; updatedAt?: Date }>(
   doc: T
-): Omit<T, '_id' | 'createdAt' | 'updatedAt'> & {
-  id: string;
+): Omit<T, 'createdAt' | 'updatedAt'> & {
   createdAt?: string;
   updatedAt?: string;
 } {
-  const { _id, createdAt, updatedAt, ...rest } = doc;
+  const { createdAt, updatedAt, ...rest } = doc;
   return {
     ...rest,
-    id: _id.toString(),
     ...(createdAt && { createdAt: createdAt.toISOString() }),
     ...(updatedAt && { updatedAt: updatedAt.toISOString() })
   };
@@ -307,11 +305,10 @@ export function serializeDocument<T extends { _id: ObjectId; createdAt?: Date; u
 /**
  * 批量序列化文档
  */
-export function serializeDocuments<T extends { _id: ObjectId; createdAt?: Date; updatedAt?: Date }>(
+export function serializeDocuments<T extends { id: string; createdAt?: Date; updatedAt?: Date }>(
   docs: T[]
 ): Array<
-  Omit<T, '_id' | 'createdAt' | 'updatedAt'> & {
-    id: string;
+  Omit<T, 'createdAt' | 'updatedAt'> & {
     createdAt?: string;
     updatedAt?: string;
   }

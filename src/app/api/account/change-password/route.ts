@@ -1,14 +1,7 @@
 import { NextRequest } from 'next/server';
-import { getCollection } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { compare, hash } from 'bcryptjs';
-import {
-  withAuth,
-  validateBody,
-  validateObjectId,
-  ApiError,
-  withRateLimit,
-  AuthContext
-} from '@/lib/api-utils';
+import { withAuth, validateBody, ApiError, withRateLimit, AuthContext } from '@/lib/api-utils';
 import { z } from 'zod';
 
 // 强制动态渲染，因为使用了认证相关的 headers
@@ -28,8 +21,9 @@ export const POST = withAuth(
       const { oldPassword, newPassword } = await validateBody(request, changePasswordSchema);
 
       // 查询用户
-      const users = await getCollection<any>('users');
-      const user = await users.findOne({ _id: validateObjectId(userId) });
+      const user = await prisma.user.findUnique({
+        where: { id: userId }
+      });
 
       if (!user || !user.password) {
         throw new ApiError(404, '用户不存在', 'USER_NOT_FOUND');
@@ -43,7 +37,10 @@ export const POST = withAuth(
 
       // 更新密码
       const newHash = await hash(newPassword, 10);
-      await users.updateOne({ _id: user._id }, { $set: { password: newHash } });
+      await prisma.user.update({
+        where: { id: userId },
+        data: { password: newHash }
+      });
 
       return { success: true, message: '密码修改成功' };
     },

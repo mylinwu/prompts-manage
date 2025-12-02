@@ -1,5 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { Prompt, PromptVersion } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import {
   withAuth,
@@ -20,12 +19,13 @@ export const POST = withAuth(
     context: AuthContext & { params?: Promise<{ id: string; versionId: string }> }
   ) => {
     const { id, versionId } = await getRouteParams(context);
-    const promptId = validateObjectId(id, '提示词ID');
-    const versionObjectId = validateObjectId(versionId, '版本ID');
+    validateObjectId(id, '提示词ID');
+    validateObjectId(versionId, '版本ID');
 
     // 验证提示词所有权
-    const promptsCollection = await getCollection<Prompt>('prompts');
-    const prompt = await promptsCollection.findOne({ _id: promptId });
+    const prompt = await prisma.prompt.findUnique({
+      where: { id }
+    });
 
     if (!prompt) {
       throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
@@ -34,10 +34,11 @@ export const POST = withAuth(
     ensureOwnership(prompt.userId, context.userId, '提示词');
 
     // 获取版本数据
-    const versionsCollection = await getCollection<PromptVersion>('prompt_versions');
-    const version = await versionsCollection.findOne({
-      _id: versionObjectId,
-      promptId: id
+    const version = await prisma.promptVersion.findFirst({
+      where: {
+        id: versionId,
+        promptId: id
+      }
     });
 
     if (!version) {
@@ -45,21 +46,13 @@ export const POST = withAuth(
     }
 
     // 恢复提示词内容
-    await promptsCollection.updateOne(
-      { _id: promptId },
-      {
-        $set: {
-          name: version.name,
-          prompt: version.prompt,
-          updatedAt: new Date()
-        }
+    const updated = await prisma.prompt.update({
+      where: { id },
+      data: {
+        name: version.name,
+        prompt: version.prompt
       }
-    );
-
-    const updated = await promptsCollection.findOne({ _id: promptId });
-    if (!updated) {
-      throw new ApiError(500, '恢复失败', 'RESTORE_FAILED');
-    }
+    });
 
     return {
       ...serializeDocument(updated),

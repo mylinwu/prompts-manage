@@ -1,57 +1,22 @@
-import { ObjectId } from 'mongodb';
+// 从 Prisma 重新导出类型
+export type {
+  Prompt,
+  PromptVersion,
+  MarketPrompt,
+  Favorite,
+  User,
+  Account,
+  Session,
+} from '@prisma/client';
 
-export interface Prompt {
-  _id: ObjectId;
-  userId: string;
-  name: string;
-  prompt: string;
-  emoji?: string;
-  description?: string;
-  groups: string[];
-  isPublished: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface PromptVersion {
-  _id: ObjectId;
-  promptId: string;
-  version: number;
-  name: string;
-  prompt: string;
-  description?: string;
-  createdAt: Date;
-  createdBy: string;
-}
-
-export interface MarketPrompt {
-  _id: ObjectId;
-  originalPromptId?: string;
-  userId?: string;
-  name: string;
-  prompt: string;
-  emoji?: string;
-  description?: string;
-  groups: string[];
-  publishedAt: Date;
-  favoriteCount: number;
-}
-
-export interface Favorite {
-  _id: ObjectId;
-  userId: string;
-  marketPromptId: string;
-  createdAt: Date;
-}
-
-// 客户端使用的类型（不包含 ObjectId）
+// 客户端使用的类型（序列化后的格式）
 export interface PromptData {
   id: string;
   userId: string;
   name: string;
   prompt: string;
-  emoji?: string;
-  description?: string;
+  emoji: string;
+  description: string;
   groups: string[];
   isPublished: boolean;
   createdAt: string;
@@ -64,19 +29,19 @@ export interface PromptVersionData {
   version: number;
   name: string;
   prompt: string;
-  description?: string;
+  description: string;
   createdAt: string;
   createdBy: string;
 }
 
 export interface MarketPromptData {
   id: string;
-  originalPromptId?: string;
-  userId?: string;
+  originalPromptId?: string | null;
+  userId?: string | null;
   name: string;
   prompt: string;
-  emoji?: string;
-  description?: string;
+  emoji: string;
+  description: string;
   groups: string[];
   publishedAt: string;
   favoriteCount: number;

@@ -1,6 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { Favorite, MarketPrompt } from '@/types/prompt';
-import { ObjectId } from 'mongodb';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import {
   withOptionalAuth,
@@ -25,10 +23,13 @@ export const GET = withOptionalAuth(
       return { isFavorited: false };
     }
 
-    const collection = await getCollection<Favorite>('favorites');
-    const favorite = await collection.findOne({
-      userId: context.userId,
-      marketPromptId: id
+    const favorite = await prisma.favorite.findUnique({
+      where: {
+        userId_marketPromptId: {
+          userId: context.userId,
+          marketPromptId: id
+        }
+      }
     });
 
     return { isFavorited: !!favorite };
@@ -41,31 +42,42 @@ export const POST = withAuth(
     async (request: NextRequest, context: AuthContext & { params?: Promise<{ id: string }> }) => {
       const { id } = await getRouteParams(context);
 
-      const favoritesCollection = await getCollection<Favorite>('favorites');
-      const marketCollection = await getCollection<MarketPrompt>('market_prompts');
-
       // 检查是否已收藏
-      const existing = await favoritesCollection.findOne({
-        userId: context.userId,
-        marketPromptId: id
+      const existing = await prisma.favorite.findUnique({
+        where: {
+          userId_marketPromptId: {
+            userId: context.userId,
+            marketPromptId: id
+          }
+        }
       });
 
       if (existing) {
         // 取消收藏
-        await favoritesCollection.deleteOne({ _id: existing._id });
-        await marketCollection.updateOne(
-          { _id: new ObjectId(id) },
-          { $inc: { favoriteCount: -1 } }
-        );
+        await prisma.$transaction([
+          prisma.favorite.delete({
+            where: { id: existing.id }
+          }),
+          prisma.marketPrompt.update({
+            where: { id },
+            data: { favoriteCount: { decrement: 1 } }
+          })
+        ]);
         return { isFavorited: false, message: '已取消收藏' };
       } else {
         // 添加收藏
-        await favoritesCollection.insertOne({
-          userId: context.userId,
-          marketPromptId: id,
-          createdAt: new Date()
-        } as Favorite);
-        await marketCollection.updateOne({ _id: new ObjectId(id) }, { $inc: { favoriteCount: 1 } });
+        await prisma.$transaction([
+          prisma.favorite.create({
+            data: {
+              userId: context.userId,
+              marketPromptId: id
+            }
+          }),
+          prisma.marketPrompt.update({
+            where: { id },
+            data: { favoriteCount: { increment: 1 } }
+          })
+        ]);
         return { isFavorited: true, message: '收藏成功' };
       }
     },

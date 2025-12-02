@@ -1,10 +1,9 @@
-import type { NextAuthOptions } from 'next-auth';
+import type { NextAuthOptions, DefaultSession } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import GitHubProvider from 'next-auth/providers/github';
-import { MongoDBAdapter } from '@auth/mongodb-adapter';
-import clientPromise from '@/lib/mongodb-client';
-import { getCollection } from '@/lib/db';
+import { PrismaAdapter } from '@auth/prisma-adapter';
+import { prisma } from '@/lib/prisma';
 import { compare } from 'bcryptjs';
 import { getServerSession } from 'next-auth';
 
@@ -16,10 +15,8 @@ declare module 'next-auth' {
   }
 }
 
-import type { DefaultSession } from 'next-auth';
-
 export const authOptions: NextAuthOptions = {
-  adapter: MongoDBAdapter(clientPromise, { databaseName: process.env.MONGODB_DB }),
+  adapter: PrismaAdapter(prisma),
   secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: 'jwt' },
   pages: {
@@ -36,13 +33,14 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
-        const users = await getCollection<any>('users');
-        const user = await users.findOne({ email: credentials.email });
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email }
+        });
         if (!user || !user.password) return null;
         const ok = await compare(credentials.password, user.password);
         if (!ok) return null;
         return {
-          id: String(user._id),
+          id: user.id,
           email: user.email,
           name: user.name ?? null,
           image: user.image ?? null

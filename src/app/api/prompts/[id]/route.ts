@@ -1,5 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { Prompt } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import {
   withAuth,
@@ -27,10 +26,11 @@ const updatePromptSchema = z.object({
 export const GET = withAuth(
   async (request: NextRequest, context: AuthContext & { params?: Promise<{ id: string }> }) => {
     const { id } = await getRouteParams(context);
-    const objectId = validateObjectId(id, '提示词ID');
+    validateObjectId(id, '提示词ID');
 
-    const collection = await getCollection<Prompt>('prompts');
-    const prompt = await collection.findOne({ _id: objectId });
+    const prompt = await prisma.prompt.findUnique({
+      where: { id }
+    });
 
     if (!prompt) {
       throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
@@ -46,13 +46,14 @@ export const GET = withAuth(
 export const PATCH = withAuth(
   async (request: NextRequest, context: AuthContext & { params?: Promise<{ id: string }> }) => {
     const { id } = await getRouteParams(context);
-    const objectId = validateObjectId(id, '提示词ID');
+    validateObjectId(id, '提示词ID');
 
     // 验证请求体
     const updateData = await validateBody(request, updatePromptSchema);
 
-    const collection = await getCollection<Prompt>('prompts');
-    const existing = await collection.findOne({ _id: objectId });
+    const existing = await prisma.prompt.findUnique({
+      where: { id }
+    });
 
     if (!existing) {
       throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
@@ -62,15 +63,10 @@ export const PATCH = withAuth(
     ensureOwnership(existing.userId, context.userId, '提示词');
 
     // 更新数据
-    await collection.updateOne(
-      { _id: objectId },
-      { $set: { ...updateData, updatedAt: new Date() } }
-    );
-
-    const updated = await collection.findOne({ _id: objectId });
-    if (!updated) {
-      throw new ApiError(500, '更新失败', 'UPDATE_FAILED');
-    }
+    const updated = await prisma.prompt.update({
+      where: { id },
+      data: updateData
+    });
 
     return serializeDocument(updated);
   }
@@ -79,10 +75,11 @@ export const PATCH = withAuth(
 export const DELETE = withAuth(
   async (request: NextRequest, context: AuthContext & { params?: Promise<{ id: string }> }) => {
     const { id } = await getRouteParams(context);
-    const objectId = validateObjectId(id, '提示词ID');
+    validateObjectId(id, '提示词ID');
 
-    const collection = await getCollection<Prompt>('prompts');
-    const existing = await collection.findOne({ _id: objectId });
+    const existing = await prisma.prompt.findUnique({
+      where: { id }
+    });
 
     if (!existing) {
       throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
@@ -91,11 +88,9 @@ export const DELETE = withAuth(
     // 验证权限
     ensureOwnership(existing.userId, context.userId, '提示词');
 
-    const result = await collection.deleteOne({ _id: objectId });
-
-    if (result.deletedCount === 0) {
-      throw new ApiError(500, '删除失败', 'DELETE_FAILED');
-    }
+    await prisma.prompt.delete({
+      where: { id }
+    });
 
     return { success: true, message: '删除成功' };
   }

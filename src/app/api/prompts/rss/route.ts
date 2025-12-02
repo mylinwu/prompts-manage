@@ -1,6 +1,5 @@
-import { getCollection } from '@/lib/db';
-import { Prompt } from '@/types/prompt';
-import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { NextRequest } from 'next/server';
 import {
   withAuth,
   createSuccessResponse,
@@ -89,8 +88,10 @@ export async function GET(request: NextRequest) {
     }
 
     // 从数据库查询用户的提示词
-    const collection = await getCollection<Prompt>('prompts');
-    const prompts = await collection.find({ userId }).sort({ updatedAt: -1 }).toArray();
+    const prompts = await prisma.prompt.findMany({
+      where: { userId },
+      orderBy: { updatedAt: 'desc' }
+    });
 
     // 如果没有找到数据
     if (!prompts || prompts.length === 0) {
@@ -99,7 +100,7 @@ export async function GET(request: NextRequest) {
 
     // 生成 RSS feed 格式的数据
     const rssFeed: RSSFeed = prompts.map((p) => ({
-      id: p._id.toString(),
+      id: p.id,
       name: p.name,
       prompt: p.prompt,
       emoji: p.emoji,

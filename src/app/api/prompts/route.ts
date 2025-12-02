@@ -1,12 +1,10 @@
-import { getCollection } from '@/lib/db';
-import { Prompt, PromptVersion } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import {
   withAuth,
   getPaginationParams,
   serializeDocuments,
   validateBody,
-  ApiError,
   AuthContext
 } from '@/lib/api-utils';
 import { z } from 'zod';
@@ -28,20 +26,20 @@ export const GET = withAuth(async (request: NextRequest, context: AuthContext) =
   const group = searchParams.get('group');
   const { page, pageSize, skip, limit } = getPaginationParams(request, 30, 30);
 
-  const collection = await getCollection<Prompt>('prompts');
-  const query: Record<string, unknown> = { userId };
+  const where = {
+    userId,
+    ...(group && group !== '全部' ? { groups: { has: group } } : {})
+  };
 
-  if (group && group !== '全部') {
-    query.groups = group;
-  }
-
-  const total = await collection.countDocuments(query);
-  const prompts = await collection
-    .find(query)
-    .sort({ updatedAt: -1 })
-    .skip(skip)
-    .limit(limit)
-    .toArray();
+  const [total, prompts] = await Promise.all([
+    prisma.prompt.count({ where }),
+    prisma.prompt.findMany({
+      where,
+      orderBy: { updatedAt: 'desc' },
+      skip,
+      take: limit
+    })
+  ]);
 
   return {
     prompts: serializeDocuments(prompts),
@@ -60,41 +58,38 @@ export const POST = withAuth(async (request: NextRequest, context: AuthContext) 
     createPromptSchema
   );
 
-  const collection = await getCollection<Prompt>('prompts');
-  const now = new Date();
-
-  const newPrompt: Omit<Prompt, '_id'> = {
-    userId,
-    name,
-    prompt,
-    emoji,
-    description,
-    groups,
-    isPublished: false,
-    createdAt: now,
-    updatedAt: now
-  };
-
-  const result = await collection.insertOne(newPrompt as Prompt);
-  const promptId = result.insertedId.toString();
-
-  // 自动创建初始版本
-  const versionsCollection = await getCollection<PromptVersion>('prompt_versions');
-  const initialVersion: Omit<PromptVersion, '_id'> = {
-    promptId,
-    version: 1,
-    name,
-    prompt,
-    description: '初始版本',
-    createdAt: now,
-    createdBy: userId
-  };
-  await versionsCollection.insertOne(initialVersion as PromptVersion);
+  // 创建提示词和初始版本
+  const newPrompt = await prisma.prompt.create({
+    data: {
+      userId,
+      name,
+      prompt,
+      emoji,
+      description,
+      groups,
+      isPublished: false,
+      versions: {
+        create: {
+          version: 1,
+          name,
+          prompt,
+          description: '初始版本',
+          createdBy: userId
+        }
+      }
+    }
+  });
 
   return {
-    id: promptId,
-    ...newPrompt,
-    createdAt: now.toISOString(),
-    updatedAt: now.toISOString()
+    id: newPrompt.id,
+    userId: newPrompt.userId,
+    name: newPrompt.name,
+    prompt: newPrompt.prompt,
+    emoji: newPrompt.emoji,
+    description: newPrompt.description,
+    groups: newPrompt.groups,
+    isPublished: newPrompt.isPublished,
+    createdAt: newPrompt.createdAt.toISOString(),
+    updatedAt: newPrompt.updatedAt.toISOString()
   };
 });

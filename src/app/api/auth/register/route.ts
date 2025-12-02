@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getCollection } from '@/lib/db';
+import { prisma } from '@/lib/prisma';
 import { hash } from 'bcryptjs';
 import {
   validateBody,
@@ -24,10 +24,10 @@ export const POST = withRateLimit(
       // 验证请求体
       const { email, password, name } = await validateBody(request, registerSchema);
 
-      const users = await getCollection<any>('users');
-
       // 检查邮箱是否已注册
-      const existing = await users.findOne({ email });
+      const existing = await prisma.user.findUnique({
+        where: { email }
+      });
       if (existing) {
         throw new ApiError(409, '该邮箱已被注册', 'EMAIL_ALREADY_EXISTS');
       }
@@ -36,12 +36,14 @@ export const POST = withRateLimit(
       const passwordHash = await hash(password, 10);
 
       // 创建用户
-      await users.insertOne({
-        email,
-        password: passwordHash,
-        name,
-        image: null,
-        emailVerified: null
+      await prisma.user.create({
+        data: {
+          email,
+          password: passwordHash,
+          name,
+          image: null,
+          emailVerified: null
+        }
       });
 
       return createSuccessResponse({

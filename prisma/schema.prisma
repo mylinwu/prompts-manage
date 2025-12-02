@@ -1,0 +1,144 @@
+// Prisma schema for prompts-manage
+// Using MongoDB as the database provider
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+// ==================== NextAuth Models ====================
+
+model User {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+
+  accounts Account[]
+  sessions Session[]
+
+  // Relations
+  prompts       Prompt[]
+  versions      PromptVersion[]
+  marketPrompts MarketPrompt[]
+  favorites     Favorite[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ==================== Business Models ====================
+
+model Prompt {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  name        String
+  prompt      String
+  emoji       String   @default("")
+  description String   @default("")
+  groups      String[]
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions PromptVersion[]
+
+  @@index([userId])
+  @@map("prompts")
+}
+
+model PromptVersion {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  promptId    String   @db.ObjectId
+  version     Int
+  name        String
+  prompt      String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  createdBy   String   @db.ObjectId
+
+  promptRef Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  creator   User   @relation(fields: [createdBy], references: [id], onDelete: Cascade)
+
+  @@index([promptId])
+  @@map("prompt_versions")
+}
+
+model MarketPrompt {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  originalPromptId String?  @db.ObjectId
+  userId           String?  @db.ObjectId
+  name             String
+  prompt           String
+  emoji            String   @default("")
+  description      String   @default("")
+  groups           String[]
+  publishedAt      DateTime @default(now())
+  favoriteCount    Int      @default(0)
+
+  user      User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  favorites Favorite[]
+
+  @@index([userId])
+  @@map("market_prompts")
+}
+
+model Favorite {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String   @db.ObjectId
+  marketPromptId String   @db.ObjectId
+  createdAt      DateTime @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  marketPrompt MarketPrompt @relation(fields: [marketPromptId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, marketPromptId])
+  @@map("favorites")
+}

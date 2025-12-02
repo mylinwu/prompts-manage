@@ -1,6 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { MarketPrompt, Prompt } from '@/types/prompt';
-import { ObjectId } from 'mongodb';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import {
@@ -27,75 +25,76 @@ export const POST = withAuth(
       const { userId } = context;
       // 验证请求体
       const { promptId } = await validateBody(request, publishSchema);
-      const objectId = validateObjectId(promptId, '提示词ID');
+      validateObjectId(promptId, '提示词ID');
 
       // 验证提示词所有权
-      const promptsCollection = await getCollection<Prompt>('prompts');
-      const prompt = await promptsCollection.findOne({
-        _id: objectId,
-        userId
+      const prompt = await prisma.prompt.findFirst({
+        where: {
+          id: promptId,
+          userId
+        }
       });
 
       if (!prompt) {
         throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
       }
 
-      const marketCollection = await getCollection<MarketPrompt>('market_prompts');
-
       // 检查是否已发布
-      const existing = await marketCollection.findOne({
-        originalPromptId: promptId,
-        userId
+      const existing = await prisma.marketPrompt.findFirst({
+        where: {
+          originalPromptId: promptId,
+          userId
+        }
       });
 
       if (existing) {
         // 更新已发布的提示词
-        await marketCollection.updateOne(
-          { _id: existing._id },
-          {
-            $set: {
-              name: prompt.name,
-              prompt: prompt.prompt,
-              emoji: prompt.emoji,
-              description: prompt.description,
-              groups: prompt.groups,
-              publishedAt: new Date()
-            }
+        await prisma.marketPrompt.update({
+          where: { id: existing.id },
+          data: {
+            name: prompt.name,
+            prompt: prompt.prompt,
+            emoji: prompt.emoji,
+            description: prompt.description,
+            groups: prompt.groups,
+            publishedAt: new Date()
           }
-        );
+        });
 
         // 使市场 API 缓存失效
         revalidatePath('/api/market/prompts');
 
         return {
-          id: existing._id.toString(),
+          id: existing.id,
           message: '提示词已更新到市场'
         };
       } else {
         // 新发布
-        const newMarketPrompt: Omit<MarketPrompt, '_id'> = {
-          originalPromptId: promptId,
-          userId,
-          name: prompt.name,
-          prompt: prompt.prompt,
-          emoji: prompt.emoji || '',
-          description: prompt.description || '',
-          groups: prompt.groups || [],
-          publishedAt: new Date(),
-          favoriteCount: 0
-        };
-
-        const result = await marketCollection.insertOne(newMarketPrompt as MarketPrompt);
-
-        // 更新原提示词的发布状态
-        await promptsCollection.updateOne({ _id: objectId }, { $set: { isPublished: true } });
+        const [marketPrompt] = await prisma.$transaction([
+          prisma.marketPrompt.create({
+            data: {
+              originalPromptId: promptId,
+              userId,
+              name: prompt.name,
+              prompt: prompt.prompt,
+              emoji: prompt.emoji || '',
+              description: prompt.description || '',
+              groups: prompt.groups || [],
+              favoriteCount: 0
+            }
+          }),
+          prisma.prompt.update({
+            where: { id: promptId },
+            data: { isPublished: true }
+          })
+        ]);
 
         // 使市场 API 缓存失效
         revalidatePath('/api/market/prompts');
         revalidatePath('/api/market/prompts/groups');
 
         return {
-          id: result.insertedId.toString(),
+          id: marketPrompt.id,
           message: '提示词已发布到市场'
         };
       }

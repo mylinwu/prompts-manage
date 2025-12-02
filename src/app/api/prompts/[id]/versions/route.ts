@@ -1,5 +1,4 @@
-import { getCollection } from '@/lib/db';
-import { Prompt, PromptVersion } from '@/types/prompt';
+import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import {
   withAuth,
@@ -24,11 +23,12 @@ const createVersionSchema = z.object({
 export const GET = withAuth(
   async (request: NextRequest, context: AuthContext & { params?: Promise<{ id: string }> }) => {
     const { id } = await getRouteParams(context);
-    const objectId = validateObjectId(id, '提示词ID');
+    validateObjectId(id, '提示词ID');
 
     // 验证提示词所有权
-    const promptsCollection = await getCollection<Prompt>('prompts');
-    const prompt = await promptsCollection.findOne({ _id: objectId });
+    const prompt = await prisma.prompt.findUnique({
+      where: { id }
+    });
 
     if (!prompt) {
       throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
@@ -37,11 +37,10 @@ export const GET = withAuth(
     ensureOwnership(prompt.userId, context.userId, '提示词');
 
     // 获取版本列表
-    const versionsCollection = await getCollection<PromptVersion>('prompt_versions');
-    const versions = await versionsCollection
-      .find({ promptId: id })
-      .sort({ version: -1 })
-      .toArray();
+    const versions = await prisma.promptVersion.findMany({
+      where: { promptId: id },
+      orderBy: { version: 'desc' }
+    });
 
     return { versions: serializeDocuments(versions) };
   }
@@ -52,12 +51,13 @@ export const POST = withAuth(
   withRateLimit(
     async (request: NextRequest, context: AuthContext & { params?: Promise<{ id: string }> }) => {
       const { id } = await getRouteParams(context);
-      const objectId = validateObjectId(id, '提示词ID');
+      validateObjectId(id, '提示词ID');
       const { description } = await validateBody(request, createVersionSchema);
 
       // 验证提示词所有权
-      const promptsCollection = await getCollection<Prompt>('prompts');
-      const prompt = await promptsCollection.findOne({ _id: objectId });
+      const prompt = await prisma.prompt.findUnique({
+        where: { id }
+      });
 
       if (!prompt) {
         throw new ApiError(404, '提示词不存在', 'PROMPT_NOT_FOUND');
@@ -66,32 +66,34 @@ export const POST = withAuth(
       ensureOwnership(prompt.userId, context.userId, '提示词');
 
       // 获取当前最大版本号
-      const versionsCollection = await getCollection<PromptVersion>('prompt_versions');
-      const lastVersion = await versionsCollection
-        .find({ promptId: id })
-        .sort({ version: -1 })
-        .limit(1)
-        .toArray();
+      const lastVersion = await prisma.promptVersion.findFirst({
+        where: { promptId: id },
+        orderBy: { version: 'desc' }
+      });
 
-      const newVersion = lastVersion.length > 0 ? lastVersion[0].version + 1 : 1;
+      const newVersionNum = lastVersion ? lastVersion.version + 1 : 1;
 
-      const versionData: Omit<PromptVersion, '_id'> = {
-        promptId: id,
-        version: newVersion,
-        name: prompt.name,
-        prompt: prompt.prompt,
-        description: description || `版本 ${newVersion}`,
-        createdAt: new Date(),
-        createdBy: context.userId
-      };
-
-      const result = await versionsCollection.insertOne(versionData as PromptVersion);
+      const version = await prisma.promptVersion.create({
+        data: {
+          promptId: id,
+          version: newVersionNum,
+          name: prompt.name,
+          prompt: prompt.prompt,
+          description: description || `版本 ${newVersionNum}`,
+          createdBy: context.userId
+        }
+      });
 
       return {
-        id: result.insertedId.toString(),
-        ...versionData,
-        createdAt: versionData.createdAt.toISOString(),
-        message: `版本 ${newVersion} 创建成功`
+        id: version.id,
+        promptId: version.promptId,
+        version: version.version,
+        name: version.name,
+        prompt: version.prompt,
+        description: version.description,
+        createdAt: version.createdAt.toISOString(),
+        createdBy: version.createdBy,
+        message: `版本 ${newVersionNum} 创建成功`
       };
     },
     {
