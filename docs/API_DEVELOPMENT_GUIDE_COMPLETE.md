@@ -46,7 +46,7 @@ import {
   getRouteParams,
   serializeDocument,
   serializeDocuments,
-  withRateLimit,
+  withRateLimit
 } from '@/lib/api-utils';
 
 // 数据库
@@ -97,18 +97,18 @@ const createSchema = z.object({
   email: z.string().email('无效的邮箱格式'),
   password: z.string().min(8, '密码至少 8 个字符'),
   description: z.string().default(''),
-  groups: z.array(z.string()).default([]),
+  groups: z.array(z.string()).default([])
 });
 
 // 常用验证规则
-z.string().min(1) // 非空字符串
-z.string().email() // 邮箱验证
-z.string().url() // URL 验证
-z.number().int().positive() // 正整数
-z.array(z.string()) // 字符串数组
-z.boolean() // 布尔值
-z.string().optional() // 可选字符串
-z.string().default('') // 带默认值
+z.string().min(1); // 非空字符串
+z.string().email(); // 邮箱验证
+z.string().url(); // URL 验证
+z.number().int().positive(); // 正整数
+z.array(z.string()); // 字符串数组
+z.boolean(); // 布尔值
+z.string().optional(); // 可选字符串
+z.string().default(''); // 带默认值
 ```
 
 #### `validateBody`
@@ -117,11 +117,11 @@ z.string().default('') // 带默认值
 export const POST = withAuth(async (request, { userId }) => {
   // 自动验证请求体，如果验证失败会抛出 400 错误
   const data = await validateBody(request, createSchema);
-  
+
   // data 的类型是自动推导的
   console.log(data.name); // string
   console.log(data.emoji); // string (有默认值)
-  
+
   return { success: true, data };
 });
 ```
@@ -201,18 +201,20 @@ export const GET = withAuth(async (request, context) => {
 
 ```typescript
 // 按用户限流（需要配合 withAuth）
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    // 业务逻辑
-  },
-  {
-    windowMs: 60 * 60 * 1000, // 1 小时
-    max: 10,                   // 最多 10 次
-    keyType: 'user',           // 按用户限流
-    identifier: 'my-api',      // API 标识
-    message: '请求过于频繁'     // 自定义错误消息
-  }
-));
+export const POST = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      // 业务逻辑
+    },
+    {
+      windowMs: 60 * 60 * 1000, // 1 小时
+      max: 10, // 最多 10 次
+      keyType: 'user', // 按用户限流
+      identifier: 'my-api', // API 标识
+      message: '请求过于频繁' // 自定义错误消息
+    }
+  )
+);
 
 // 按 IP 限流（公开接口）
 export const POST = withRateLimit(
@@ -221,8 +223,8 @@ export const POST = withRateLimit(
   },
   {
     windowMs: 10 * 60 * 1000, // 10 分钟
-    max: 5,                    // 最多 5 次
-    keyType: 'ip',             // 按 IP 限流
+    max: 5, // 最多 5 次
+    keyType: 'ip', // 按 IP 限流
     identifier: 'register',
     message: '注册请求过于频繁，请稍后再试'
   }
@@ -233,11 +235,11 @@ export const POST = withRateLimit(
 
 ```typescript
 interface RateLimitConfig {
-  windowMs: number;      // 时间窗口（毫秒）
-  max: number;           // 窗口内最大请求数
+  windowMs: number; // 时间窗口（毫秒）
+  max: number; // 窗口内最大请求数
   keyType?: 'user' | 'ip'; // 限流维度：用户或 IP
-  identifier?: string;   // 可选标识符，用于区分不同的 API
-  message?: string;      // 自定义错误消息
+  identifier?: string; // 可选标识符，用于区分不同的 API
+  message?: string; // 自定义错误消息
 }
 ```
 
@@ -297,7 +299,7 @@ import { z } from 'zod';
 
 const createSchema = z.object({
   name: z.string().min(1, '名称不能为空'),
-  description: z.string().default(''),
+  description: z.string().default('')
 });
 
 export const GET = withAuth(async (request: NextRequest, { userId }) => {
@@ -321,14 +323,14 @@ import { validateObjectId, serializeDocument } from '@/lib/api-utils';
 export const GET = withAuth(async (request, context) => {
   const { id } = await getRouteParams(context);
   const objectId = validateObjectId(id);
-  
+
   const collection = await getCollection('your_collection');
   const doc = await collection.findOne({ _id: objectId });
-  
+
   if (!doc) {
     throw new ApiError(404, '资源不存在');
   }
-  
+
   return serializeDocument(doc);
 });
 ```
@@ -340,21 +342,21 @@ import { getPaginationParams, serializeDocuments } from '@/lib/api-utils';
 
 export const GET = withAuth(async (request, { userId }) => {
   const { page, pageSize, skip, limit } = getPaginationParams(request);
-  
+
   const collection = await getCollection('your_collection');
   const query = { userId };
-  
+
   const [items, total] = await Promise.all([
     collection.find(query).skip(skip).limit(limit).toArray(),
-    collection.countDocuments(query),
+    collection.countDocuments(query)
   ]);
-  
+
   return {
     items: serializeDocuments(items),
     total,
     page,
     pageSize,
-    totalPages: Math.ceil(total / pageSize),
+    totalPages: Math.ceil(total / pageSize)
   };
 });
 ```
@@ -366,79 +368,83 @@ export const GET = withAuth(async (request, { userId }) => {
 ```typescript
 // src/app/api/items/route.ts
 import { NextRequest } from 'next/server';
-import { 
-  withAuth, 
-  validateBody, 
-  getPaginationParams, 
+import {
+  withAuth,
+  validateBody,
+  getPaginationParams,
   serializeDocuments,
-  withRateLimit 
+  withRateLimit
 } from '@/lib/api-utils';
 import { getCollection } from '@/lib/db';
 import { z } from 'zod';
 
 const createSchema = z.object({
   name: z.string().min(1),
-  description: z.string().default(''),
+  description: z.string().default('')
 });
 
 // 列表查询（带限流）
-export const GET = withAuth(withRateLimit(
-  async (request: NextRequest, { userId }) => {
-    const { page, pageSize, skip, limit } = getPaginationParams(request);
-    
-    const collection = await getCollection('items');
-    const query = { userId };
-    
-    const [items, total] = await Promise.all([
-      collection.find(query).skip(skip).limit(limit).toArray(),
-      collection.countDocuments(query),
-    ]);
-    
-    return {
-      items: serializeDocuments(items),
-      total,
-      page,
-      pageSize,
-      totalPages: Math.ceil(total / pageSize),
-    };
-  },
-  {
-    windowMs: 60 * 1000, // 1 分钟
-    max: 100,             // 最多 100 次
-    keyType: 'user',
-    identifier: 'items-list'
-  }
-));
+export const GET = withAuth(
+  withRateLimit(
+    async (request: NextRequest, { userId }) => {
+      const { page, pageSize, skip, limit } = getPaginationParams(request);
+
+      const collection = await getCollection('items');
+      const query = { userId };
+
+      const [items, total] = await Promise.all([
+        collection.find(query).skip(skip).limit(limit).toArray(),
+        collection.countDocuments(query)
+      ]);
+
+      return {
+        items: serializeDocuments(items),
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize)
+      };
+    },
+    {
+      windowMs: 60 * 1000, // 1 分钟
+      max: 100, // 最多 100 次
+      keyType: 'user',
+      identifier: 'items-list'
+    }
+  )
+);
 
 // 创建（带限流）
-export const POST = withAuth(withRateLimit(
-  async (request: NextRequest, { userId }) => {
-    const data = await validateBody(request, createSchema);
-    
-    const collection = await getCollection('items');
-    const now = new Date();
-    
-    const newItem = {
-      ...data,
-      userId,
-      createdAt: now,
-      updatedAt: now,
-    };
-    
-    const result = await collection.insertOne(newItem);
-    
-    return {
-      id: result.insertedId.toString(),
-      ...newItem,
-    };
-  },
-  {
-    windowMs: 60 * 1000, // 1 分钟
-    max: 20,              // 最多 20 次
-    keyType: 'user',
-    identifier: 'items-create'
-  }
-));
+export const POST = withAuth(
+  withRateLimit(
+    async (request: NextRequest, { userId }) => {
+      const data = await validateBody(request, createSchema);
+
+      const collection = await getCollection('items');
+      const now = new Date();
+
+      const newItem = {
+        ...data,
+        userId,
+        createdAt: now,
+        updatedAt: now
+      };
+
+      const result = await collection.insertOne(newItem);
+
+      return {
+        id: result.insertedId.toString(),
+        ...newItem
+      };
+    },
+    {
+      windowMs: 60 * 1000, // 1 分钟
+      max: 20, // 最多 20 次
+      keyType: 'user',
+      identifier: 'items-create'
+    }
+  )
+);
 ```
 
 ```typescript
@@ -452,94 +458,97 @@ import {
   serializeDocument,
   validateBody,
   ApiError,
-  withRateLimit,
+  withRateLimit
 } from '@/lib/api-utils';
 import { getCollection } from '@/lib/db';
 import { z } from 'zod';
 
 const updateSchema = z.object({
   name: z.string().optional(),
-  description: z.string().optional(),
+  description: z.string().optional()
 });
 
 // 获取单个
-export const GET = withAuth(async (
-  request: NextRequest, 
-  context: { userId: string; params: Promise<{ id: string }> }
-) => {
-  const { id } = await getRouteParams(context);
-  const objectId = validateObjectId(id);
-  
-  const collection = await getCollection('items');
-  const item = await collection.findOne({ _id: objectId });
-  
-  if (!item) {
-    throw new ApiError(404, '资源不存在');
+export const GET = withAuth(
+  async (request: NextRequest, context: { userId: string; params: Promise<{ id: string }> }) => {
+    const { id } = await getRouteParams(context);
+    const objectId = validateObjectId(id);
+
+    const collection = await getCollection('items');
+    const item = await collection.findOne({ _id: objectId });
+
+    if (!item) {
+      throw new ApiError(404, '资源不存在');
+    }
+
+    ensureOwnership(item.userId, context.userId);
+
+    return serializeDocument(item);
   }
-  
-  ensureOwnership(item.userId, context.userId);
-  
-  return serializeDocument(item);
-});
+);
 
 // 更新（带限流）
-export const PATCH = withAuth(withRateLimit(
-  async (request: NextRequest, context: { userId: string; params: Promise<{ id: string }> }) => {
-    const { id } = await getRouteParams(context);
-    const objectId = validateObjectId(id);
-    const updateData = await validateBody(request, updateSchema);
-    
-    const collection = await getCollection('items');
-    const existing = await collection.findOne({ _id: objectId });
-    
-    if (!existing) {
-      throw new ApiError(404, '资源不存在');
+export const PATCH = withAuth(
+  withRateLimit(
+    async (request: NextRequest, context: { userId: string; params: Promise<{ id: string }> }) => {
+      const { id } = await getRouteParams(context);
+      const objectId = validateObjectId(id);
+      const updateData = await validateBody(request, updateSchema);
+
+      const collection = await getCollection('items');
+      const existing = await collection.findOne({ _id: objectId });
+
+      if (!existing) {
+        throw new ApiError(404, '资源不存在');
+      }
+
+      ensureOwnership(existing.userId, context.userId);
+
+      await collection.updateOne(
+        { _id: objectId },
+        { $set: { ...updateData, updatedAt: new Date() } }
+      );
+
+      const updated = await collection.findOne({ _id: objectId });
+      return serializeDocument(updated!);
+    },
+    {
+      windowMs: 60 * 1000, // 1 分钟
+      max: 30, // 最多 30 次
+      keyType: 'user',
+      identifier: 'items-update'
     }
-    
-    ensureOwnership(existing.userId, context.userId);
-    
-    await collection.updateOne(
-      { _id: objectId },
-      { $set: { ...updateData, updatedAt: new Date() } }
-    );
-    
-    const updated = await collection.findOne({ _id: objectId });
-    return serializeDocument(updated!);
-  },
-  {
-    windowMs: 60 * 1000, // 1 分钟
-    max: 30,              // 最多 30 次
-    keyType: 'user',
-    identifier: 'items-update'
-  }
-));
+  )
+);
 
 // 删除（带限流）
-export const DELETE = withAuth(withRateLimit(
-  async (request: NextRequest, context: { userId: string; params: Promise<{ id: string }> }) => {
-    const { id } = await getRouteParams(context);
-    const objectId = validateObjectId(id);
-    
-    const collection = await getCollection('items');
-    const existing = await collection.findOne({ _id: objectId });
-    
-    if (!existing) {
-      throw new ApiError(404, '资源不存在');
+export const DELETE = withAuth(
+  withRateLimit(
+    async (request: NextRequest, context: { userId: string; params: Promise<{ id: string }> }) => {
+      const { id } = await getRouteParams(context);
+      const objectId = validateObjectId(id);
+
+      const collection = await getCollection('items');
+      const existing = await collection.findOne({ _id: objectId });
+
+      if (!existing) {
+        throw new ApiError(404, '资源不存在');
+      }
+
+      ensureOwnership(existing.userId, context.userId);
+
+      await collection.deleteOne({ _id: objectId });
+
+      return { success: true };
+    },
+    {
+      windowMs: 60 * 1000, // 1 分钟
+      max: 20, // 最多 20 次
+      keyType: 'user',
+      identifier: 'items-delete'
     }
-    
-    ensureOwnership(existing.userId, context.userId);
-    
-    await collection.deleteOne({ _id: objectId });
-    
-    return { success: true };
-  },
-  {
-    windowMs: 60 * 1000, // 1 分钟
-    max: 20,              // 最多 20 次
-    keyType: 'user',
-    identifier: 'items-delete'
-  }
-));
+  )
+);
 ```
 
 ## 最佳实践
@@ -568,7 +577,7 @@ return NextResponse.json({ error: '提示词不存在' }, { status: 404 });
 ```typescript
 // ✅ 推荐
 const createSchema = z.object({
-  name: z.string().min(1, '名称不能为空'),
+  name: z.string().min(1, '名称不能为空')
 });
 const data = await validateBody(request, createSchema);
 
@@ -609,17 +618,19 @@ export async function GET(request) {
 
 ```typescript
 // ✅ 推荐 - 敏感操作限流
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    // 业务逻辑
-  },
-  {
-    windowMs: 60 * 60 * 1000, // 1 小时
-    max: 10,                   // 最多 10 次
-    keyType: 'user',
-    identifier: 'sensitive-operation'
-  }
-));
+export const POST = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      // 业务逻辑
+    },
+    {
+      windowMs: 60 * 60 * 1000, // 1 小时
+      max: 10, // 最多 10 次
+      keyType: 'user',
+      identifier: 'sensitive-operation'
+    }
+  )
+);
 
 // ✅ 推荐 - 公开接口按 IP 限流
 export const POST = withRateLimit(
@@ -628,7 +639,7 @@ export const POST = withRateLimit(
   },
   {
     windowMs: 10 * 60 * 1000, // 10 分钟
-    max: 5,                    // 最多 5 次
+    max: 5, // 最多 5 次
     keyType: 'ip'
   }
 );
@@ -647,7 +658,7 @@ return serializeDocument(prompt);
 // ❌ 不推荐
 return {
   id: prompt._id.toString(),
-  createdAt: prompt.createdAt.toISOString(),
+  createdAt: prompt.createdAt.toISOString()
   // ...
 };
 ```
@@ -677,17 +688,16 @@ const page = parseInt(request.nextUrl.searchParams.get('page') || '1');
 // ✅ 推荐
 const createSchema = z.object({
   name: z.string().min(1),
-  description: z.string().default(''),
+  description: z.string().default('')
 });
 
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
+export const POST = withAuth(
+  withRateLimit(async (request, { userId }) => {
     const data = await validateBody(request, createSchema);
     const result = await createItem(userId, data);
     return result;
-  },
-  rateLimitConfig
-));
+  }, rateLimitConfig)
+);
 
 // 复杂逻辑在独立函数中
 async function createItem(userId: string, data: CreateItemData) {
@@ -702,44 +712,39 @@ async function createItem(userId: string, data: CreateItemData) {
 ```typescript
 export const GET = withAuth(async (request, { userId }) => {
   const { page, pageSize, skip, limit } = getPaginationParams(request);
-  
+
   const searchParams = request.nextUrl.searchParams;
   const search = searchParams.get('search');
   const status = searchParams.get('status');
-  
+
   const collection = await getCollection('items');
   const query: Record<string, unknown> = { userId };
-  
+
   // 搜索条件
   if (search) {
     query.$or = [
       { name: { $regex: search, $options: 'i' } },
-      { description: { $regex: search, $options: 'i' } },
+      { description: { $regex: search, $options: 'i' } }
     ];
   }
-  
+
   // 过滤条件
   if (status && status !== 'all') {
     query.status = status;
   }
-  
+
   const [items, total] = await Promise.all([
-    collection
-      .find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .toArray(),
-    collection.countDocuments(query),
+    collection.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+    collection.countDocuments(query)
   ]);
-  
+
   return {
     items: serializeDocuments(items),
     total,
     page,
     pageSize,
     totalPages: Math.ceil(total / pageSize),
-    search: search || null,
+    search: search || null
   };
 });
 ```
@@ -750,40 +755,42 @@ export const GET = withAuth(async (request, { userId }) => {
 const createSchema = z.object({
   name: z.string().min(1, '名称不能为空'),
   description: z.string().default(''),
-  category: z.string().optional(),
+  category: z.string().optional()
 });
 
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    const data = await validateBody(request, createSchema);
-    
-    const collection = await getCollection('items');
-    const now = new Date();
-    
-    const newItem = {
-      ...data,
-      userId,
-      status: 'active',
-      createdAt: now,
-      updatedAt: now,
-    };
-    
-    const result = await collection.insertOne(newItem);
-    
-    return {
-      id: result.insertedId.toString(),
-      ...newItem,
-      createdAt: now.toISOString(),
-      updatedAt: now.toISOString(),
-    };
-  },
-  {
-    windowMs: 60 * 1000, // 1 分钟
-    max: 20,              // 最多 20 次
-    keyType: 'user',
-    identifier: 'items-create'
-  }
-));
+export const POST = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      const data = await validateBody(request, createSchema);
+
+      const collection = await getCollection('items');
+      const now = new Date();
+
+      const newItem = {
+        ...data,
+        userId,
+        status: 'active',
+        createdAt: now,
+        updatedAt: now
+      };
+
+      const result = await collection.insertOne(newItem);
+
+      return {
+        id: result.insertedId.toString(),
+        ...newItem,
+        createdAt: now.toISOString(),
+        updatedAt: now.toISOString()
+      };
+    },
+    {
+      windowMs: 60 * 1000, // 1 分钟
+      max: 20, // 最多 20 次
+      keyType: 'user',
+      identifier: 'items-create'
+    }
+  )
+);
 ```
 
 ### PATCH 更新（带权限验证）
@@ -792,7 +799,7 @@ export const POST = withAuth(withRateLimit(
 const updateSchema = z.object({
   name: z.string().optional(),
   description: z.string().optional(),
-  status: z.enum(['active', 'inactive']).optional(),
+  status: z.enum(['active', 'inactive']).optional()
 });
 
 export const PATCH = withAuth(
@@ -800,21 +807,21 @@ export const PATCH = withAuth(
     const { id } = await getRouteParams(context);
     const objectId = validateObjectId(id);
     const updateData = await validateBody(request, updateSchema);
-    
+
     const collection = await getCollection('items');
     const existing = await collection.findOne({ _id: objectId });
-    
+
     if (!existing) {
       throw new ApiError(404, '资源不存在', 'ITEM_NOT_FOUND');
     }
-    
+
     ensureOwnership(existing.userId, context.userId, '项目');
-    
+
     await collection.updateOne(
       { _id: objectId },
       { $set: { ...updateData, updatedAt: new Date() } }
     );
-    
+
     const updated = await collection.findOne({ _id: objectId });
     return serializeDocument(updated!);
   }
@@ -825,47 +832,47 @@ export const PATCH = withAuth(
 
 ```typescript
 const batchDeleteSchema = z.object({
-  ids: z.array(z.string()).min(1, '至少选择一个项目'),
+  ids: z.array(z.string()).min(1, '至少选择一个项目')
 });
 
-export const POST = withAuth(withRateLimit(
-  async (request, { userId }) => {
-    const { ids } = await validateBody(request, batchDeleteSchema);
-    
-    const collection = await getCollection('items');
-    
-    // 验证所有 ID 并确保所有权
-    const objectIds = ids.map(id => validateObjectId(id));
-    
-    const items = await collection
-      .find({ _id: { $in: objectIds } })
-      .toArray();
-    
-    if (items.length !== objectIds.length) {
-      throw new ApiError(404, '部分项目不存在', 'ITEMS_NOT_FOUND');
+export const POST = withAuth(
+  withRateLimit(
+    async (request, { userId }) => {
+      const { ids } = await validateBody(request, batchDeleteSchema);
+
+      const collection = await getCollection('items');
+
+      // 验证所有 ID 并确保所有权
+      const objectIds = ids.map((id) => validateObjectId(id));
+
+      const items = await collection.find({ _id: { $in: objectIds } }).toArray();
+
+      if (items.length !== objectIds.length) {
+        throw new ApiError(404, '部分项目不存在', 'ITEMS_NOT_FOUND');
+      }
+
+      const notOwned = items.filter((item) => item.userId !== userId);
+      if (notOwned.length > 0) {
+        throw new ApiError(403, '无权删除部分项目', 'FORBIDDEN');
+      }
+
+      const result = await collection.deleteMany({
+        _id: { $in: objectIds }
+      });
+
+      return {
+        success: true,
+        deletedCount: result.deletedCount
+      };
+    },
+    {
+      windowMs: 60 * 1000, // 1 分钟
+      max: 5, // 最多 5 次
+      keyType: 'user',
+      identifier: 'batch-delete'
     }
-    
-    const notOwned = items.filter(item => item.userId !== userId);
-    if (notOwned.length > 0) {
-      throw new ApiError(403, '无权删除部分项目', 'FORBIDDEN');
-    }
-    
-    const result = await collection.deleteMany({
-      _id: { $in: objectIds },
-    });
-    
-    return {
-      success: true,
-      deletedCount: result.deletedCount,
-    };
-  },
-  {
-    windowMs: 60 * 1000, // 1 分钟
-    max: 5,               // 最多 5 次
-    keyType: 'user',
-    identifier: 'batch-delete'
-  }
-));
+  )
+);
 ```
 
 ## 响应格式
@@ -988,17 +995,14 @@ if (search) {
 const result = await collection.insertOne(newItem);
 return {
   id: result.insertedId.toString(),
-  ...newItem,
+  ...newItem
 };
 ```
 
 ### 更新操作
 
 ```typescript
-await collection.updateOne(
-  { _id: objectId },
-  { $set: { ...updateData, updatedAt: new Date() } }
-);
+await collection.updateOne({ _id: objectId }, { $set: { ...updateData, updatedAt: new Date() } });
 ```
 
 ### 删除操作
@@ -1068,7 +1072,7 @@ const { data, loading, run } = useRequest(
     const params = new URLSearchParams();
     params.append('page', page.toString());
     params.append('pageSize', '20');
-    
+
     return await api.get(`/prompts?${params.toString()}`);
   },
   { manual: true }
@@ -1090,7 +1094,7 @@ const { loading, run: createPrompt } = useRequest(
     onSuccess: (result) => {
       toast.success('创建成功');
       // 刷新列表等操作
-    },
+    }
   }
 );
 
@@ -1109,7 +1113,7 @@ const { loading, run: updatePrompt } = useRequest(
     manual: true,
     onSuccess: () => {
       toast.success('更新成功');
-    },
+    }
   }
 );
 ```
@@ -1126,7 +1130,7 @@ const { run: deletePrompt } = useRequest(
     onSuccess: () => {
       toast.success('删除成功');
       // 刷新列表
-    },
+    }
   }
 );
 ```
