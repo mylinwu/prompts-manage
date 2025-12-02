@@ -11,8 +11,8 @@
     "format": "prettier --write \"**/*\" --ignore-unknown",
     "format:check": "prettier --check \"**/*\" --ignore-unknown",
     "init-market": "tsx --env-file=.env.local src/scripts/init-market.ts",
-    "prisma:generate": "prisma generate",
-    "prisma:push": "prisma db push",
+    "prisma:generate": "dotenv -e .env.local -- prisma generate",
+    "prisma:push": "dotenv -e .env.local -- prisma db push",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -50,6 +50,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^17.2.3",
+    "dotenv-cli": "^11.0.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.4",
     "eslint-config-prettier": "^10.1.8",
